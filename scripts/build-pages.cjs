@@ -42,7 +42,15 @@ for (const name of application) copy(path.join('workspace', name), name);
 for (const name of presentation) copy(name, path.join('presentation', name));
 fs.writeFileSync(path.join(output, '.nojekyll'), '');
 const index = path.join(output, 'index.html');
-fs.writeFileSync(index, fs.readFileSync(index, 'utf8').replaceAll('__PREFRONTAL_BUILD__', buildLabel));
+const home = fs.readFileSync(index, 'utf8').replaceAll('__PREFRONTAL_BUILD__', buildLabel);
+const name = 'context-rehearsal.html';
+const html = cp.execFileSync(process.execPath, ['scripts/build-intake-rehearsal.mjs'], {cwd: root});
+fs.writeFileSync(path.join(output, name), html);
+application.push(name);
+const anchor = '<a href="./guides/quickstart.html">';
+if (!home.includes(anchor)) throw new Error('Workspace navigation changed');
+const link = '<a href="./context-rehearsal.html" target="_blank" rel="noopener">Context rehearsal ↗</a>';
+fs.writeFileSync(index, home.replace(anchor, link + anchor));
 const files = [...application, ...presentation.map(name => `presentation/${name}`), '.nojekyll'];
 const manifest = {
   schema: 'prefrontal.pages.build.v1', source_commit: dirty ? null : commit,

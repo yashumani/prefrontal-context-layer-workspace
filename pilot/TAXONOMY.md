@@ -1,9 +1,11 @@
-# A slice is not a comparison
+# Reviewed slices and metric comparisons
 
-The optional five-layer record schema, `prefrontal.context.v2`, separates
-**what can be sliced** from **which metrics may be described together**.
-It uses the existing local composable registry. Taxonomy is a type of reviewed
-meaning, not another approval step. Each request resolves the layers it needs.
+The [context rehearsal](../workspace/intake/README.md) traces one metric
+from intake to two consumers. This separate replay examines when two
+metrics can be described together. It exercises the five record layers in
+`prefrontal.context.v2`. The wider model also includes **Consumption**
+at the point of use and **shared knowledge** such as policies and evidence.
+Neither requires an extra record layer or intake form.
 
 | Layer | What is reviewed | Synthetic example |
 | --- | --- | --- |
@@ -14,11 +16,12 @@ meaning, not another approval step. Each request resolves the layers it needs.
 | Interpretation | Measure guidance, comparison disposition, caveats and known gaps | Reviewed side-by-side description only. No causation claim, ratio or implied permission |
 
 ```mermaid
-flowchart LR
+flowchart TD
+    K["Shared knowledge · policy and evidence"] -.-> I
     S["Data · orders, one row per order"] --> M["Metric · completed-order count"]
     T["Taxonomy · period, channel, product"] --> A["Resolve approved member selection"]
     M --> A
-    A --> N["Native adapter · recheck grants and source → 2 orders"]
+    A --> N["Consumption · adapter rechecks grants and source → 2 orders"]
     M --> P["Ontology · explicit metric pair"]
     M2["Metric · distinct active channels"] --> P
     P --> D["Side-by-side description?"]
@@ -31,7 +34,7 @@ flowchart LR
 Submission, independent exact-hash review, publication and use-time checks
 remain the authority for **all** five layers. A source-native execution grant
 is separate. The single-metric bundle need not include an unrelated
-Ontology record; the comparison has its own dependency closure.
+Ontology record. A comparison resolves its own set of required records.
 
 ## Reproduce the distinction
 
@@ -50,7 +53,7 @@ account or LLM participates.
 | Request or change | Observed outcome |
 | --- | --- |
 | Gross adds · September 2026 · Online · Postpaid | Native result: **2 completed orders** |
-| Replace Online with Store | A matching fact exists, but Store is not released. Resolution returns `context_unavailable` before native execution; the answer is **not zero** |
+| Replace Online with Store | A matching fact exists, but Store is not released. Resolution returns `context_unavailable` before native execution; the result is **withheld** |
 | Compare `M_GROSS_ADDS` with `M_ACTIVE_CHANNELS` on those same cuts, catalog revision 1 | Ontology v1 identifies the pair. Without an Interpretation rule, `withheld / interpretation_rule_missing` |
 | Submit and independently review the comparison rule and corrected relationship | Still withheld; review alone does not change the active catalog |
 | Publish `RULE_SIDE_BY_SIDE@1` and its exact dependent relationship v2, catalog revision 2 | `permitted / reviewed_side_by_side` **metadata only**. “Counts describe the same orders; they do not establish causation.” No computed comparison; `execution_authorized: false` |

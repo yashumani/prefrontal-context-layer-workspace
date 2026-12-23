@@ -10,7 +10,7 @@ const {chromium} = require(process.env.PREFRONTAL_PLAYWRIGHT_MODULE || 'playwrig
 const root = path.resolve('_site');
 const output = path.resolve(process.env.PREFRONTAL_BROWSER_OUTPUT || '.validation/workspace/browser');
 const fidelityOnly = process.env.PREFRONTAL_BROWSER_FIDELITY_ONLY === '1';
-const prefix = '/Prefrontal-LLM-ASD-STE100/';
+const prefix = '/prefrontal-context-layer-workspace/';
 const userKey = 'prefrontal.workspace.v1.user';
 const mime = {'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.md':'text/plain'};
 fs.accessSync(path.join(root,'index.html'));
@@ -36,6 +36,7 @@ const release=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'))
 const publicFiles=['index.html','styles.css','app.mjs','core.mjs','formats.mjs','demo.mjs','benchmark.json',
   'guides/quickstart.html','guides/developer.html','guides/scaling.html','.nojekyll',
   ...['best-practices.html','motion-preview.html','decisions.html','story.html','index.html','styles.css','app.js','diagrams.js','cost-lab.js','cost-lab.css','presentation-content.json'].map(name=>'presentation/'+name)];
+publicFiles.push('context-rehearsal.html');
 assert.deepEqual(release.files.map(file=>file.path).sort(),publicFiles.slice().sort());
 function walkPublic(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walkPublic(path.join(dir,entry.name)):[path.relative(root,path.join(dir,entry.name)).split(path.sep).join('/')]);}
 assert.deepEqual(walkPublic(root).sort(),[...publicFiles,'release.json'].sort());
@@ -210,6 +211,22 @@ async function editFidelity(base) {
 
 (async()=>{
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});const base=`http://127.0.0.1:${server.address().port}${prefix}`;
-  try {browser=await chromium.launch({headless:true});receipt.environment.browser=browser.version();if(!fidelityOnly){for(const width of [1440,390,360])await successFlow(base,width);await failureCases(base);await twoTabConsistency(base);await corruptSlotRecovery(base);}await editFidelity(base);receipt.status='passed';receipt.elapsed_seconds=Number(((Date.now()-started)/1000).toFixed(3));fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));}
+  try {
+    browser=await chromium.launch({headless:true, executablePath:process.env.PREFRONTAL_CHROMIUM || undefined});
+    receipt.environment.browser=browser.version();
+    if (!fidelityOnly) {
+      for (const width of [1440,390,360]) await successFlow(base,width);
+      await failureCases(base);
+      await twoTabConsistency(base);
+      await corruptSlotRecovery(base);
+      await import('./test-workspace-intake.mjs');
+      receipt.rehearsal=await require('./verify-workspace-intake.cjs')(browser,base,output);
+    }
+    await editFidelity(base);
+    receipt.status='passed';
+    receipt.elapsed_seconds=Number(((Date.now()-started)/1000).toFixed(3));
+    fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');
+    console.log(JSON.stringify(receipt));
+  }
   finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
