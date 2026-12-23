@@ -5,15 +5,34 @@ runs on relevant changes to `main`. The Pages build places the browser workspace
 at the site root and preserves the earlier presentation under `presentation/`.
 Deployment status belongs to the exact workflow run, not to source-file presence.
 
-## Five semantic layers: an executable example
+## One report, two consumers
 
-The [Taxonomy replay and architecture map](pilot/TAXONOMY.md) show how Data,
-Metric, Taxonomy, Ontology and Interpretation work together in the local
-composable registry. The approved September Online × Postpaid slice returns
-two completed synthetic orders. Store exists in the data but is not a
-released member. A separate cross-metric description stays withheld until
-its exact Interpretation rule is reviewed **and** published. It never grants
-native execution. The older four-record revenue replay remains reproducible.
+In this agentic BI example, a report agent and a chatbot share the definition
+of a completed order. Each must pass its own access checks.
+Open **Context rehearsal** from the assembled workspace to try it with synthetic
+orders. The [walkthrough and architecture diagram](workspace/intake/README.md)
+trace one product-owned rule through a single council intake.
+
+- Compare the original wording, source cell, version and contributing orders.
+  September 2026 Online × Postpaid returns **2** from `o1` and `o2`. A changed
+  rule also returns **2** but replaces `o2` with `o6`, so verification fails.
+- Review the exact version, release it separately and replay the report. The
+  chatbot reuses the agent's version with zero remapping and its own access
+  check. Revoking the chatbot's access blocks fresh and cached retrieval.
+- Try a source change. Only the order source and its dependent metric need
+  another review. Store stays withheld. A candidate with an unsupported
+  `pending` status fails validation before counting.
+
+The internal model has six layers — **Data, Metric, Taxonomy, Ontology,
+Interpretation and Consumption** — plus **shared knowledge** across them.
+The [local registry example](pilot/TAXONOMY.md) implements the first five
+as record layers. Consumption covers delivery and use-time checks. Shared
+knowledge includes reusable policies, glossary terms and business events. A
+single report uses only the records it needs.
+
+The build runs the local registry and native adapter with synthetic identities.
+The static browser replays that evidence and simulates decisions. It grants
+no permissions and records no live approvals.
 
 ## Browser context workspace
 
@@ -21,7 +40,7 @@ The [browser workspace](workspace/index.html) starts empty. A person can add or
 import context, inspect structural validation, save on this device, find records,
 compose a point of view and export the consumer payload without editing code.
 The optional synthetic demo uses a separate workspace and never silently merges
-with user records. [Open the published workspace](https://yashumani.github.io/Prefrontal-LLM-ASD-STE100/)
+with user records. [Open the workspace](https://yashumani.github.io/prefrontal-context-layer-workspace/)
 when the main-branch Pages deployment has completed.
 
 Read the [nontechnical quickstart](workspace/guides/quickstart.html),
@@ -59,8 +78,8 @@ Unreadable stored data stays unchanged. Only a validated, explicitly confirmed
 same-mode backup can replace the captured corrupt value; ordinary saves cannot.
 Recovery stops if another tab changes that value or stores a valid workspace.
 
-Build the assembled site before previewing its workspace, guides and preserved
-presentation routes:
+Build the site with Node.js 22+ and Python 3.9+ to preview the workspace,
+context rehearsal, guides and preserved presentation.
 
 ```text
 node scripts/build-pages.cjs
@@ -68,7 +87,7 @@ python -m http.server 8192 --bind 127.0.0.1 --directory _site
 ```
 
 Open `http://127.0.0.1:8192/`. The browser app is also source-previewable at
-`workspace/`, but that folder alone does not contain the assembled presentation.
+`workspace/`, but the rehearsal and presentation require the assembled site.
 Asset and guide links must work beneath the repository's Pages subpath.
 
 The actual Python bridge validates a browser backup or consumer payload. Only a
@@ -130,7 +149,7 @@ Start with `python -m pilot.knowledge_demo`; Python 3.9 or newer and the standar
 library are sufficient. See the [agent guide](pilot/AGENT_WORKFLOW.md),
 [knowledge interface](pilot/KNOWLEDGE.md), and [release evidence](pilot/RELEASE_VALIDATION.md).
 
-[Open the preserved pitch](https://yashumani.github.io/Prefrontal-LLM-ASD-STE100/presentation/).
+[Open the preserved pitch](https://yashumani.github.io/prefrontal-context-layer-workspace/presentation/).
 
 This 16-slide presentation sells a proposed context product and a bounded pilot. The first four slides explain the buyer problem, product and investment case. Slide five shows the complete architecture. Developer detail follows: submissions, review, canonical IDs, semantic layers, model decisions, controlled delivery, economics and implementation gates.
 
@@ -142,7 +161,7 @@ Each revised slide has a connected SVG mechanism and three leadership takeaways.
 
 The opening states what buyers receive, the repeated work to measure, the governed reuse mechanism and the funding rule. Slide 14 compares the current process and candidate on the same held-out workload. Slide 15 follows the seven delivery stages, including repair, launch approval and change qualification. The leadership claims remain proposed outcomes to test.
 
-The product accepts structured submissions from humans and agent loops. Human reviewers approve meaning for an exact record version. A context agent organizes approved records into Data, Metric, Ontology and Interpretation layers. Canonical IDs connect the layers. A controlled MCP server delivers permitted context to independent applications. New meaning and feedback return through preparation and review. Consumers control their own actions.
+The preserved slides describe an earlier proposal for structured submissions, human review and controlled MCP delivery. The [current architecture](workspace/intake/README.md) distinguishes the local registry, the static rehearsal and each application's own execution controls.
 
 ## Brand reference
 

@@ -1,0 +1,17 @@
+{
+  "sheet": "Council intake",
+  "cell": "Metric!D4",
+  "id": "M_GROSS_ADDS",
+  "version": 1,
+  "reference": {
+    "sheet": "Postpaid",
+    "cell": "Metrics!C7",
+    "version": 1,
+    "policy": "POLICY_COMPLETED_ONLY"
+  },
+  "text": "Count completed orders. Exclude cancelled orders.",
+  "channel": "online",
+  "product": "postpaid",
+  "period": "2026-09",
+  "population": "completed"
+}

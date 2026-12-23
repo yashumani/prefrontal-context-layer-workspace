@@ -22,6 +22,16 @@
     <p>The same URL on your phone opens that phone's local workspace. It does not load records saved on your laptop. Use a workspace export to move your work between devices.</p>
   </section>
 
+  <section aria-labelledby="rehearsal"><h2 id="rehearsal">Try one report with two consumers</h2>
+    <p>Choose <strong>Context rehearsal</strong> in the assembled workspace header. A new tab opens with a synthetic report. Your draft stays in the workspace. All roles and decisions are simulated.</p>
+    <ol>
+      <li>Compare the source and intake side by side. Look for the same wording, cell reference, version and orders <code>o1</code> and <code>o2</code>. Choose <strong>Exact copy</strong>.</li>
+      <li>As the product owner, choose <strong>Submit for review</strong>. Try self-approval to see it blocked. Choose <strong>Approve v1</strong> as the council reviewer and <strong>Release v1</strong> as the release owner.</li>
+      <li>Choose <strong>Replay report</strong> and <strong>Reuse as chatbot</strong>. Both consumers count two completed orders. Revoke chatbot access and try both cached and fresh results. The agent retains access.</li>
+    </ol>
+    <p>Now try the case with the same count and different orders. The changed rule substitutes cancelled order <code>o6</code> for <code>o2</code>. The matching total alone cannot pass review.</p>
+  </section>
+
   <section aria-labelledby="first"><h2 id="first">Add your first record</h2>
     <ol class="steps">
       <li><strong>Choose Add context.</strong> In <strong>Context type</strong>, select <strong>Glossary term</strong> for a first record. Fill in <strong>Display name</strong>, <strong>Owner</strong>, <strong>Short description</strong>, <strong>Meaning and supporting text</strong>, and the term's <strong>Definition</strong>. Add related terms only when those records already exist.</li>
@@ -34,7 +44,7 @@
   </section>
 
   <section aria-labelledby="types"><h2 id="types">Choose a type for each meaning</h2>
-    <p>Keep small records and link them. Do not put a whole policy library, formula and glossary into one text field.</p>
+    <p>The browser editor uses the v1 record labels. The separate v2 registry example groups dimensions and members under Taxonomy. Keep small records and link them. Do not put a whole policy library, formula and glossary into one text field.</p>
     <table><thead><tr><th>Layer</th><th>Record type</th><th>What to enter</th></tr></thead><tbody>
       <tr><td>Data</td><td>Source</td><td>A source binding description, grain, freshness rule and dimension-to-column map. A binding name does not establish a live connection.</td></tr>
       <tr><td>Data</td><td>Document</td><td>The document media type, summary and related record IDs. Keep the submitted text and its provenance.</td></tr>

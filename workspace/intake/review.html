@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-__CSS_HASH__'; script-src 'sha256-__JS_HASH__'; base-uri 'none'; form-action 'none'">
+  <title>Context rehearsal · Prefrontal</title>
+  <style>__CSS__</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><b>p</b>prefrontal<span>.</span></div>
+    <span class="breadcrumb">Context rehearsal</span>
+    <span class="tag">Synthetic demo</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <p class="overline">Monthly report &nbsp; / &nbsp; September 2026</p>
+      <h1>Gross additions<span>.</span></h1>
+      <p id="question"></p>
+    </div>
+    <div class="switch">
+      <label for="example">Rehearsal case</label>
+      <select id="example">
+        <option value="allowed">Exact transfer and reuse</option>
+          <option value="layout">Line break only</option>
+          <option value="mutation">Same count, different orders</option>
+        <option value="rejected">Rejected amendment · v3</option>
+        <option value="conflict">Conflicting guidance</option>
+        <option value="store">Store outside scope</option>
+        <option value="changed">Changed source · v2</option>
+        <option value="pending">Unsupported pending order</option>
+      </select>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+  <ol id="progress" aria-label="Review stages"></ol>
+  <div class="columns">
+    <section>
+      <article class="card">
+          <div class="pair">
+            <article>
+              <p class="overline">Product source</p>
+              <h2>Postpaid report</h2>
+              <p id="source-cell" class="mono"></p>
+              <p class="caption">Original wording</p>
+              <p class="wording" id="source-text"></p>
+              <div class="result"><strong id="source-count"></strong><span id="source-unit"></span></div>
+              <p id="source-ids" class="ids"></p>
+            </article>
+            <article>
+              <p class="overline">Intake &nbsp; / &nbsp; Metric</p>
+              <h2>Council intake</h2>
+              <p id="target-cell" class="mono"></p>
+              <p class="caption">Intake wording</p>
+              <p class="wording" id="target-text"></p>
+              <div class="result"><strong id="target-count"></strong><span id="target-unit"></span></div>
+              <p id="target-ids" class="ids"></p>
+            </article>
+          </div>
+          <div class="verdict" id="verdict" role="status">
+            <strong id="outcome"></strong>
+            <p id="reason"></p>
+          </div>
+        <details id="orders">
+          <summary>Inspect contributing orders</summary>
+          <p id="date-note"></p>
+          <table>
+            <thead><tr><th>Order</th><th>Status</th><th>Placed</th><th>Source</th><th>Intake</th></tr></thead>
+            <tbody id="order-rows"></tbody>
+          </table>
+        </details>
+        <p id="context"></p>
+        <details id="pins">
+          <summary>Source evidence and version history</summary>
+          <dl id="sources"></dl>
+          <div id="inventory"></div>
+        </details>
+      </article>
+      <article id="delivery" class="card" hidden>
+        <h2>Consumer results</h2>
+        <div id="consumers"></div>
+        <p id="delivery-note" class="note"></p>
+      </article>
+      <article class="card metrics">
+        <div class="line"><h2>Rehearsal measurements</h2><span class="overline">Synthetic</span></div>
+        <dl id="stats"></dl>
+        <p class="note">Demo timing starts at submission and includes pauses. It does not measure human effort. Review ends at the council decision. Trusted replay ends at first permitted use.</p>
+      </article>
+    </section>
+    <aside>
+      <section class="card gate" aria-labelledby="role">
+        <p id="stage" class="overline"></p>
+        <h2 id="role" tabindex="-1"></h2>
+        <p id="task"></p>
+        <div id="buttons"></div>
+        <div id="challenge"></div>
+        <div id="message" role="status"></div>
+      </section>
+      <details class="card log" open>
+        <summary id="trail-heading">Decision history</summary>
+        <ol id="trail"></ol>
+      </details>
+    </aside>
+  </div>
+  <footer>
+    <strong>Offline simulation.</strong> The registry checks ran on synthetic fixtures during the build.
+    No live permissions or approvals change. Switching cases resets the session.
+    No data is uploaded.
+  </footer>
+  <noscript>Enable JavaScript to run this offline exercise.</noscript>
+</main>
+<script type="module">__JS__</script>
+</body>
+</html>
