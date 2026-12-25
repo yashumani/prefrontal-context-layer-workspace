@@ -46,6 +46,32 @@ module.exports = async function verifyUtilities(browser, base) {
       await counts.getByText('0 returned · 1 withheld', {exact:true}).waitFor();
       assert.match(await page.locator('#trace').innerText(), /belongs to a different agent/);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.goto(base + 'board.html');
+      const coverage = page.locator('#coverage');
+      const results = page.locator('#answers');
+      await coverage.getByText('1 of 3 answered', {exact:true}).waitFor();
+      assert.match(await results.innerText(), /Missing evidence/);
+      assert.match(await results.innerText(), /Unsupported breakdown/);
+      await page.selectOption('#topic', 'price');
+      assert.match(await results.innerText(), /11\.11¢/);
+      await page.selectOption('#board-sector', 'Residential');
+      assert.match(await results.innerText(), /14\.70¢/);
+      await page.selectOption('#board-caller', 'retail');
+      assert.match(await results.innerText(), /Access restricted/);
+      assert.equal(await results.locator('a, dd').count(), 0);
+      await page.selectOption('#topic', 'company');
+      assert.match(await results.innerText(), /\$512M/);
+      assert.equal(await results.locator('[data-status="access_restricted"]').count(), 1);
+      await page.selectOption('#topic', 'identity');
+      assert.equal(await results.locator('a').count(), 0);
+      await page.locator('#board-question').fill("What was revenue? Who won the game?");
+      await page.getByRole('button', {name:'Review question'}).click();
+      assert.equal(await coverage.innerText(), '1 of 2 answered');
+      await page.locator('#board-question').fill('What was revenue in Texas?');
+      await page.getByRole('button', {name:'Review question'}).click();
+      assert.match(await results.innerText(), /Outside supported scope/);
+      assert.equal(await results.locator('a').count(), 0);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
     } finally { await context.close(); }
   }

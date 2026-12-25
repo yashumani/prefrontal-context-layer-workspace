@@ -14,6 +14,9 @@ on:
       - pilot/composable_search.py
       - pilot/composable_formats.py
       - pilot/browser_workspace.py
+      - pilot/board_briefing.py
+      - pilot/test_board_briefing.py
+      - pilot/fixtures/board_records.json
       - pilot/domain_agents.py
       - pilot/fixtures/utility_domains.json
       - pilot/knowledge_mcp.py
@@ -81,6 +84,9 @@ on:
       - pilot/composable_search.py
       - pilot/composable_formats.py
       - pilot/browser_workspace.py
+      - pilot/board_briefing.py
+      - pilot/test_board_briefing.py
+      - pilot/fixtures/board_records.json
       - pilot/domain_agents.py
       - pilot/fixtures/utility_domains.json
       - pilot/knowledge_mcp.py
@@ -112,6 +118,7 @@ jobs:
           node --check workspace/app.mjs
           node --check workspace/core.mjs
           node --check workspace/formats.mjs
+          python -B -m unittest pilot.test_board_briefing pilot.test_domain_agents
           node scripts/test-workspace-core.mjs
           node scripts/test-workspace-formats.mjs
           node scripts/verify-workspace-bridge.mjs

@@ -12,7 +12,8 @@ from .demo import write_json
 from .knowledge import KnowledgeRegistry
 
 FIXTURE = Path(__file__).with_name("fixtures") / "utility_domains.json"
-RELEASE = "oregon-2024-v1"
+BOARD_FIXTURE = FIXTURE.with_name("board_records.json")
+RELEASE = "oregon-board-2024-v1"
 # Explicit membership: adding a tenth domain grants nobody access automatically.
 GRANTS = {
     "coordinator": ("finance", "rates", "customers", "load", "reliability", "assets",
@@ -36,6 +37,8 @@ class DomainAgent:
     domain: str
     directory: Path
 
+    permitted_records: tuple = ()
+
     def consult(self, caller, requested_id):
         """One pinned MCP process per subrequest; caller is a local host-selected fixture."""
         if caller not in GRANTS:
@@ -45,7 +48,7 @@ class DomainAgent:
                    "--source-root", str(self.directory / "sources"),
                    "--principals", str(self.directory / "principals.json"),
                    "--principal", self.domain + "." + caller, "--workspace", self.domain,
-                   "--record-id", record_id(self.domain)]
+                   "--record-id", requested_id if requested_id in self.permitted_records else record_id(self.domain)]
         messages = [
             {"jsonrpc":"2.0", "id":1, "method":"initialize", "params":{
                 "protocolVersion":"2025-11-25", "capabilities":{},
@@ -72,12 +75,14 @@ class DomainAgent:
             entry, = bundle["records"]
             row = entry["record"]
             if (result["isError"] or bundle["workspace"] != self.domain or
-                    requested_id != record_id(self.domain) or row["id"] != requested_id or
+                    requested_id not in (record_id(self.domain), *self.permitted_records) or row["id"] != requested_id or
                     row["workspace"] != self.domain or bundle["requested_ids"] != [requested_id]):
                 raise ValueError("Unexpected response scope")
+            payload = row["content"]["text"]
+            details = {"source":payload} if requested_id == record_id(self.domain) else json.loads(payload)
             return {**trace, "status":"returned", "release":bundle["release"], "version":row["version"],
                     "summary":row["claim"], "limit":row["content"]["limits"][0],
-                    "source":row["content"]["text"], "source_hash":row["evidence"][0]["sha256"]}
+                    **details, "source_hash":row["evidence"][0]["sha256"]}
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, IndexError):
             return {**trace, "status":"unavailable", "reason":"domain_unavailable"}
 
@@ -85,6 +90,7 @@ class DomainAgent:
 def provision(directory):
     """Trusted demo setup. Each worker has its own store, source root and consumer identities."""
     fixtures = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    board_records = json.loads(BOARD_FIXTURE.read_text(encoding="utf-8"))
     agents = {}
     now = datetime.now(timezone.utc)
     for domain, fact in fixtures.items():
@@ -108,8 +114,22 @@ def provision(directory):
                                  "limits":[fact["limit"]]}}
             receipt = registry.submit("submitter", record)
             registry.approve("reviewer", domain, identifier, 1, receipt)
-            registry.publish("publisher", domain, RELEASE, {identifier:1})
-        agents[domain] = DomainAgent(domain, root)
+            manifest = {identifier:1}
+            extra_ids = []
+            for key, extra in board_records.get(domain, {}).items():
+                extra_id = f"context:{domain}.{key}"
+                write_json(sources / (key + ".json"), extra)
+                details = {k: extra[k] for k in ("source", "values") if k in extra}
+                extra_record = {**record, "id":extra_id, "claim":extra["summary"],
+                                "evidence":[registry.evidence(key + ".json")],
+                                "content":{**record["content"], "text":json.dumps(details),
+                                           "limits":[extra["limit"]]}}
+                digest = registry.submit("submitter", extra_record)
+                registry.approve("reviewer", domain, extra_id, 1, digest)
+                manifest[extra_id] = 1
+                extra_ids.append(extra_id)
+            registry.publish("publisher", domain, RELEASE, manifest)
+        agents[domain] = DomainAgent(domain, root, tuple(extra_ids))
     return agents, {domain:fact["name"] for domain, fact in fixtures.items()}
 
 
@@ -146,11 +166,22 @@ def main():
     parser.add_argument("--caller", choices=GRANTS, default="retail")
     parser.add_argument("--scenario", default="customer-brief",
                         choices=[*PLANS, "wrong-agent", *GRANTS["coordinator"]])
-    parser.add_argument("--browser-evidence", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--browser-evidence", action="store_true")
+    mode.add_argument("--board-evidence", action="store_true")
+    mode.add_argument("--question", help="Evaluate a board question under the selected caller")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="prefrontal-domains-") as tmp:
         agents, names = provision(Path(tmp))
-        output = browser_evidence(agents, names) if args.browser_evidence else route(agents, args.caller, args.scenario)
+        from . import board_briefing
+        if args.board_evidence:
+            output = board_briefing.snapshot(agents)
+        elif args.question is not None:
+            output = board_briefing.answer(agents, args.caller, args.question)
+        elif args.browser_evidence:
+            output = browser_evidence(agents, names)
+        else:
+            output = route(agents, args.caller, args.scenario)
         print(json.dumps(output, ensure_ascii=True, allow_nan=False))
 
 

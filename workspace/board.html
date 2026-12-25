@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Executive briefing · Prefrontal</title>
+  <link rel="stylesheet" href="./utilities/agents.css"><link rel="stylesheet" href="./utilities/board.css">
+  <script type="module" src="./utilities/board.mjs"></script>
+</head>
+<body><header><a href="./">Prefrontal workspace</a><a href="./domain-agents.html">Nine-domain routing trace ↗</a></header>
+<main>
+  <p class="eyebrow">Utilities / Board review</p><h1>Executive briefing</h1>
+  <p class="intro">Explore Oregon electricity results and Portland General Electric’s financial performance. Each answer shows its reporting scope and evidence.</p>
+  <form id="board-form">
+    <label>Demo caller<select id="board-caller"><option value="retail">Retail analyst</option><option value="coordinator" selected>Enterprise coordinator</option><option value="grid">Grid planner</option></select></label>
+    <label>Briefing topic<select id="topic"><option value="opening">Revenue, budget and county variance</option><option value="price">Reconcile revenue, price and volume</option><option value="company">Company performance, 2023–2024</option><option value="mixed">Revenue and grid reliability</option><option value="identity">Request another identity</option><option value="outside">Unrelated question</option><option value="custom">Custom question</option></select></label>
+    <label id="sector-label" hidden>Customer sector<select id="board-sector"><option>All sectors</option><option>Residential</option></select></label>
+    <label class="question">Board question<textarea id="board-question" maxlength="1000" rows="2" required>What was revenue, did we beat budget, and which county drove the variance?</textarea></label>
+    <button type="submit">Review question</button>
+  </form>
+  <section aria-labelledby="result-title"><div class="heading"><h2 id="result-title">Briefing outcome</h2><output id="coverage" role="status"></output></div><div id="answers"></div></section>
+  <details><summary>How this demonstration works</summary><p>The local runner evaluates each supported question under a simulated caller using read-only MCP records. This page displays the captured results. Edited questions must match a supported phrasing in full. An unrecognized question receives a scope caveat. The page makes no model or network calls to answer questions.</p><a href="https://github.com/yashumani/prefrontal-context-layer-workspace/blob/main/pilot/DOMAIN_AGENTS.md">Run the local demonstration ↗</a></details>
+</main><template id="captured">__BOARD_RECEIPTS__</template></body></html>
