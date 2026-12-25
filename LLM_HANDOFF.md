@@ -19,9 +19,9 @@ boundary. [AGENTS.md](AGENTS.md) is the repository entrypoint. Existing
 Read the [browser quickstart](workspace/guides/quickstart.html),
 [developer and adapter contract](workspace/guides/developer.html) and
 [storage and scale guide](workspace/guides/scaling.html). A fresh user workspace
-is empty. The explicit synthetic demo has its own mode and storage key; never
+is empty. The public utilities example has its own mode and storage key; never
 merge it silently into user records. The assembled Pages site uses the workspace
-as its entrypoint and preserves the presentation under `presentation/`.
+as its entrypoint and serves the utilities briefing under `presentation/`.
 
 The context agent only orchestrates context processing and delivery: capture the
 submission, validate structure, retain provenance, save within declared bounds,

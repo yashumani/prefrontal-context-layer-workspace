@@ -33,10 +33,10 @@ let browser;
 const started = Date.now();
 const receipt = {contract:'prefrontal.workspace.browser.acceptance.v1',source:'actual_browser_workflows',scope:fidelityOnly?'edit_fidelity_only':'full_acceptance',created_at:new Date().toISOString(),environment:{node:process.version,platform:process.platform,arch:process.arch},results:[],failure_injections:[]};
 const release=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'));
-const publicFiles=['index.html','styles.css','app.mjs','core.mjs','formats.mjs','demo.mjs','benchmark.json',
+const publicFiles=['index.html','styles.css','app.mjs','core.mjs','formats.mjs','benchmark.json',
+  'utilities/authoring.mjs','utilities/oregon-2024.mjs','utilities/rehearsal.css','utilities/rehearsal.mjs',
   'guides/quickstart.html','guides/developer.html','guides/scaling.html','.nojekyll',
-  ...['best-practices.html','motion-preview.html','decisions.html','story.html','index.html','styles.css','app.js','diagrams.js','cost-lab.js','cost-lab.css','presentation-content.json'].map(name=>'presentation/'+name)];
-publicFiles.push('context-rehearsal.html');
+  'presentation/index.html','context-rehearsal.html'];
 assert.deepEqual(release.files.map(file=>file.path).sort(),publicFiles.slice().sort());
 function walkPublic(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walkPublic(path.join(dir,entry.name)):[path.relative(root,path.join(dir,entry.name)).split(path.sep).join('/')]);}
 assert.deepEqual(walkPublic(root).sort(),[...publicFiles,'release.json'].sort());
@@ -91,8 +91,8 @@ async function successFlow(base,width) {
   const original=await page.evaluate(key=>localStorage.getItem(key),userKey);
   await page.locator('#record-name').fill('Pending second term');await page.locator('#spec-definition').fill('Unfinished meaning');
   await page.locator('#open-demo').click();await idle(page);assert.equal(await page.locator('#demo-notice').isVisible(),true);assert.equal(await page.evaluate(key=>localStorage.getItem(key),userKey),original);
-  await clickView(page,'deliver');await page.locator('#compose-measure').selectOption('M_GROSS_ADDS');
-  await page.locator('#selector-PERIOD').selectOption('PERIOD_2026_09');await page.locator('#selector-CHANNEL').selectOption('CHANNEL_ONLINE');await page.locator('#selector-PRODUCT').selectOption('PRODUCT_POSTPAID');
+  await clickView(page,'deliver');await page.locator('#compose-measure').selectOption('M_RETAIL_PRICE');
+  await page.locator('#selector-YEAR').selectOption('YEAR_2024');await page.locator('#selector-STATE').selectOption('STATE_OR');await page.locator('#selector-SECTOR').selectOption('SECTOR_RESIDENTIAL');
   await page.locator('#compose-form button[type="submit"]').click();await idle(page);assert.equal(await page.locator('#consumer-panel').isVisible(),true);
   const demo=JSON.parse(await page.locator('#consumer-payload').textContent());assert.equal(demo.records.length,13);assert.equal(new Set(demo.records.map(x=>x.record.kind)).size,9);assert.equal(new Set(demo.records.map(x=>x.record.layer)).size,4);assert.equal(demo.execution_authorized,false);assert.equal(demo.validation.evaluation,'not_evaluated');
   const demoDownload=await downloadText(page,'#export-consumer');assert.equal(JSON.parse(demoDownload.text).bundle_hash,demo.bundle_hash);
@@ -176,19 +176,19 @@ async function editFidelity(base) {
   // the exact older policy version pinned by an existing guidance record.
   const demoContext=await browser.newContext({viewport:{width:390,height:1000},acceptDownloads:true});const demoPage=await demoContext.newPage();const demoErrors=[];demoPage.on('pageerror',error=>demoErrors.push(error.message));
   await demoPage.goto(base);await demoPage.waitForFunction(()=>document.querySelector('#spec-definition'));await idle(demoPage);assert.equal(await demoPage.evaluate(key=>localStorage.getItem(key),userKey),null);
-  await demoPage.locator('#open-demo').click();await idle(demoPage);await inspect(demoPage,'GUIDE_GROSS_ADDS');const originalGuidance=JSON.parse(await demoPage.locator('#stored-record').textContent());
-  assert.deepEqual(originalGuidance.dependencies,[{id:'POLICY_COMPLETED_ONLY',version:1},{id:'DOC_ORDER_GUIDE',version:1}]);
-  await inspect(demoPage,'POLICY_COMPLETED_ONLY');await demoPage.locator('#edit-record').click();await demoPage.locator('#record-name').fill('Policy display label version two');await demoPage.locator('#validate-record').click();await idle(demoPage);assert.equal(await demoPage.locator('#save-record').isDisabled(),false);await demoPage.locator('#save-record').click();await idle(demoPage);
-  let demoState=await demoPage.evaluate(()=>JSON.parse(localStorage.getItem('prefrontal.workspace.v1.demo')).workspace);assert(demoState.records.some(record=>record.id==='POLICY_COMPLETED_ONLY'&&record.version===2));
-  await inspect(demoPage,'GUIDE_GROSS_ADDS');await demoPage.locator('#edit-record').click();await demoPage.locator('#record-name').fill('Guidance display label version two');
+  await demoPage.locator('#open-demo').click();await idle(demoPage);await inspect(demoPage,'GUIDE_RETAIL_PRICE');const originalGuidance=JSON.parse(await demoPage.locator('#stored-record').textContent());
+  assert.deepEqual(originalGuidance.dependencies,[{id:'POLICY_PRICE_GRAIN',version:1},{id:'DOC_EIA_TABLES',version:1}]);
+  await inspect(demoPage,'POLICY_PRICE_GRAIN');await demoPage.locator('#edit-record').click();await demoPage.locator('#record-name').fill('Policy display label version two');await demoPage.locator('#validate-record').click();await idle(demoPage);assert.equal(await demoPage.locator('#save-record').isDisabled(),false);await demoPage.locator('#save-record').click();await idle(demoPage);
+  let demoState=await demoPage.evaluate(()=>JSON.parse(localStorage.getItem('prefrontal.workspace.v1.demo')).workspace);assert(demoState.records.some(record=>record.id==='POLICY_PRICE_GRAIN'&&record.version===2));
+  await inspect(demoPage,'GUIDE_RETAIL_PRICE');await demoPage.locator('#edit-record').click();await demoPage.locator('#record-name').fill('Guidance display label version two');
   // Switch away with an unfinished edit so the retained base and exact pins
   // must survive the same user/demo draft cache used in normal workflows.
   await demoPage.locator('#return-user').click();await idle(demoPage);await demoPage.locator('#open-demo').click();await idle(demoPage);assert.equal(await demoPage.locator('#record-name').inputValue(),'Guidance display label version two');
-  assert.equal(await demoPage.locator('#edit-dependencies').isVisible(),true);const shownPins=await demoPage.locator('#edit-dependencies').textContent();assert.match(shownPins,/POLICY_COMPLETED_ONLY/);assert.match(shownPins,/DOC_ORDER_GUIDE/);assert.match(shownPins,/(?:@1|v1|version\s*1)/);assert.doesNotMatch(shownPins,/Policy display label version two/);
+  assert.equal(await demoPage.locator('#edit-dependencies').isVisible(),true);const shownPins=await demoPage.locator('#edit-dependencies').textContent();assert.match(shownPins,/POLICY_PRICE_GRAIN/);assert.match(shownPins,/DOC_EIA_TABLES/);assert.match(shownPins,/(?:@1|v1|version\s*1)/);assert.doesNotMatch(shownPins,/Policy display label version two/);
   await demoPage.locator('#validate-record').click();await idle(demoPage);assert.equal(await demoPage.locator('#save-record').isDisabled(),false);const proposed=JSON.parse(await demoPage.locator('#proposed-record').textContent());assert.deepEqual(proposed.dependencies,originalGuidance.dependencies,'A label-only guidance edit must keep its exact dependency pins');
-  await demoPage.locator('#save-record').click();await idle(demoPage);demoState=await demoPage.evaluate(()=>JSON.parse(localStorage.getItem('prefrontal.workspace.v1.demo')).workspace);const editedGuidance=demoState.records.find(record=>record.id==='GUIDE_GROSS_ADDS'&&record.version===2);assert(editedGuidance);assert.deepEqual(editedGuidance.dependencies,originalGuidance.dependencies);assert.deepEqual(demoState.records.find(record=>record.id==='GUIDE_GROSS_ADDS'&&record.version===1),originalGuidance);
-  await clickView(demoPage,'deliver');await demoPage.locator('#compose-roots').selectOption('GUIDE_GROSS_ADDS');await demoPage.locator('#compose-form button[type="submit"]').click();await idle(demoPage);assert.equal(await demoPage.locator('#consumer-panel').isVisible(),true);const delivered=JSON.parse(await demoPage.locator('#consumer-payload').textContent());
-  assert(delivered.records.some(item=>item.record.id==='GUIDE_GROSS_ADDS'&&item.record.version===2));assert(delivered.records.some(item=>item.record.id==='POLICY_COMPLETED_ONLY'&&item.record.version===1));assert(delivered.records.some(item=>item.record.id==='DOC_ORDER_GUIDE'&&item.record.version===1));assert(!delivered.records.some(item=>item.record.id==='POLICY_COMPLETED_ONLY'&&item.record.version===2));assert.equal(delivered.execution_authorized,false);assert.equal(await demoPage.evaluate(key=>localStorage.getItem(key),userKey),null);assert.deepEqual(demoErrors,[]);await demoPage.screenshot({path:path.join(output,'guidance-edit-closure-390.png'),fullPage:false});await demoContext.close();
+  await demoPage.locator('#save-record').click();await idle(demoPage);demoState=await demoPage.evaluate(()=>JSON.parse(localStorage.getItem('prefrontal.workspace.v1.demo')).workspace);const editedGuidance=demoState.records.find(record=>record.id==='GUIDE_RETAIL_PRICE'&&record.version===2);assert(editedGuidance);assert.deepEqual(editedGuidance.dependencies,originalGuidance.dependencies);assert.deepEqual(demoState.records.find(record=>record.id==='GUIDE_RETAIL_PRICE'&&record.version===1),originalGuidance);
+  await clickView(demoPage,'deliver');await demoPage.locator('#compose-roots').selectOption('GUIDE_RETAIL_PRICE');await demoPage.locator('#compose-form button[type="submit"]').click();await idle(demoPage);assert.equal(await demoPage.locator('#consumer-panel').isVisible(),true);const delivered=JSON.parse(await demoPage.locator('#consumer-payload').textContent());
+  assert(delivered.records.some(item=>item.record.id==='GUIDE_RETAIL_PRICE'&&item.record.version===2));assert(delivered.records.some(item=>item.record.id==='POLICY_PRICE_GRAIN'&&item.record.version===1));assert(delivered.records.some(item=>item.record.id==='DOC_EIA_TABLES'&&item.record.version===1));assert(!delivered.records.some(item=>item.record.id==='POLICY_PRICE_GRAIN'&&item.record.version===2));assert.equal(delivered.execution_authorized,false);assert.equal(await demoPage.evaluate(key=>localStorage.getItem(key),userKey),null);assert.deepEqual(demoErrors,[]);await demoPage.screenshot({path:path.join(output,'guidance-edit-closure-390.png'),fullPage:false});await demoContext.close();
 
   const context=await browser.newContext({viewport:{width:390,height:1000},acceptDownloads:true});const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto(base);await page.waitForFunction(()=>document.querySelector('#spec-definition'));await idle(page);
   const original={...fixture('GUIDE_FIDELITY','Guidance fidelity','  Original meaning\r\nKeep the exact line endings.\r\n'),kind:'guidance',layer:'interpretation',owner:'Synthetic\r\nfixture owner',description:'  Description\r\ncontinues  ',aliases:['buy, purchase','  spaced alias  '],valid_from:'2026-01-01T00:00:00.123456Z',valid_until:'2099-12-31T23:59:59.654321Z',spec:{qualifiers:['  keep first\r\nsecond  ','  another item\r\nwith spaces  '],caveats:['  First caveat\r\ncontinues.  ','Last caveat\nwith newline\n']}};
@@ -220,7 +220,9 @@ async function editFidelity(base) {
       await twoTabConsistency(base);
       await corruptSlotRecovery(base);
       await import('./test-workspace-intake.mjs');
-      receipt.rehearsal=await require('./verify-workspace-intake.cjs')(browser,base,output);
+      await import('./test-workspace-utilities.mjs');
+      receipt.archivedCouncil=await require('./verify-workspace-intake.cjs')(browser,output);
+      receipt.utilities=await require('./verify-workspace-utilities.cjs')(browser,base);
     }
     await editFidelity(base);
     receipt.status='passed';

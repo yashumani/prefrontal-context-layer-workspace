@@ -1,11 +1,12 @@
-// Validate the assembled workspace link, isolated tab and standalone file.
+// Exercise the historical council workflow offline, outside the published utilities site.
 const assert = require('node:assert/strict');
 const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 
-const name = 'context-rehearsal.html';
-const offline = pathToFileURL(resolve('_site', name)).href;
-async function verify(browser, base, out, width) {
+const {execFileSync} = require('node:child_process');
+const {writeFileSync, mkdtempSync, rmSync} = require('node:fs');
+const {tmpdir} = require('node:os');
+async function verify(browser, offline, out, width) {
   const ctx = await browser.newContext({viewport:{width,height:940},isMobile:width<600,hasTouch:width<600});
   ctx.setDefaultTimeout(6000);
   const errors = [], external = [];
@@ -13,20 +14,13 @@ async function verify(browser, base, out, width) {
   ctx.on('weberror', e => errors.push(e.error().message));
   await ctx.route('**/*', route => {
     const req = route.request(), url = req.url();
-    if (req.method() === 'GET' && (url === offline || url.startsWith(base) || url === new URL('/favicon.ico',base).href))
+    if (req.method() === 'GET' && url === offline)
       return route.continue();
     external.push(url);
     return route.abort();
   });
-  const home = await ctx.newPage();
-  await home.goto(base);
-  await home.locator('#spec-definition').waitFor();
-  const draft = home.locator('#record-name');
-  await draft.fill('Unsaved synthetic draft');
-  const opened = ctx.waitForEvent('page');
-  await home.getByRole('link',{name:/Context rehearsal/}).click();
-  const page = await opened;
-  await page.waitForURL(base + name);
+  const page = await ctx.newPage();
+  await page.goto(offline);
   const select = name => page.selectOption('#example',name);
   const stats = () => page.evaluate(() => JSON.parse(document.querySelector('#stats').dataset.result));
   const capture = name => page.screenshot({path:resolve(out,name + '-' + width + '.png'),fullPage:true});
@@ -138,10 +132,8 @@ async function verify(browser, base, out, width) {
   assert.equal(conflict.clarification_rounds, 1);
   assert.equal(conflict.to_replay_ms, null);
   await capture('conflict');
-  assert.equal(await draft.inputValue(), 'Unsaved synthetic draft');
-  assert.equal(await home.evaluate(() => localStorage.length), 0);
   await ctx.setOffline(true);
-  await page.goto(offline);
+  await page.reload();
   await release(1);
   await click('Replay report','Allowed');
   await click('Reuse as chatbot','Allowed');
@@ -154,11 +146,16 @@ async function verify(browser, base, out, width) {
   assert.deepEqual(external, []);
   return {width,allowed,changed,store_withheld:store,amendment_rejected:rejected,pending_rejected:pending,
     conflict_unresolved:conflict,revoked_cached_and_fresh:true,agent_retained:true,
-    draft_preserved:true,offline:true,console_errors:errors,external_requests:external};
+    offline:true,console_errors:errors,external_requests:external};
 }
 
-module.exports = async function verifyIntake(browser, base, output) {
-  const results = [];
-  for (const width of [1360,390,320]) results.push(await verify(browser,base,output,width));
-  return {timing:'automated synthetic clicks', results};
+module.exports = async function verifyArchivedIntake(browser, output) {
+  const directory = mkdtempSync(resolve(tmpdir(), 'prefrontal-council-'));
+  try {
+    const file = resolve(directory, 'council.html');
+    writeFileSync(file, execFileSync(process.execPath, ['scripts/build-intake-rehearsal.mjs']));
+    const results = [];
+    for (const width of [1360,390,320]) results.push(await verify(browser,pathToFileURL(file).href,output,width));
+    return {timing:'automated synthetic clicks', results};
+  } finally { rmSync(directory, {recursive:true,force:true}); }
 };
