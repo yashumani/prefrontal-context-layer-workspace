@@ -29,6 +29,23 @@ module.exports = async function verifyUtilities(browser, base) {
       assert.equal(await page.locator('#records tr').count(), 5);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.equal(await home.locator('#record-name').inputValue(), 'Draft stays here');
+      await page.goto(base + 'domain-agents.html');
+      const counts = page.locator('#counts');
+      await counts.getByText('3 returned · 1 withheld', {exact:true}).waitFor();
+      await page.selectOption('#scenario', 'enterprise');
+      await page.getByRole('button', {name:'Run briefing'}).click();
+      await counts.getByText('3 returned · 6 withheld', {exact:true}).waitFor();
+      assert.equal(await page.locator('#trace li').count(), 9);
+      assert.equal(await page.locator('#trace [data-status="withheld"] a').count(), 0);
+      await page.selectOption('#caller', 'coordinator');
+      await page.getByRole('button', {name:'Run briefing'}).click();
+      await counts.getByText('9 returned · 0 withheld', {exact:true}).waitFor();
+      assert.equal(await page.locator('#trace a').count(), 9);
+      await page.selectOption('#scenario', 'wrong-agent');
+      await page.getByRole('button', {name:'Run briefing'}).click();
+      await counts.getByText('0 returned · 1 withheld', {exact:true}).waitFor();
+      assert.match(await page.locator('#trace').innerText(), /belongs to a different agent/);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
     } finally { await context.close(); }
   }

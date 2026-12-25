@@ -13,6 +13,7 @@ if (path.dirname(output) !== root || path.basename(output) !== '_site') {
 const application = [
   'index.html', 'styles.css', 'app.mjs', 'core.mjs', 'formats.mjs', 'utilities/authoring.mjs', 'utilities/oregon-2024.mjs',
   'utilities/rehearsal.css', 'utilities/rehearsal.mjs',
+  'utilities/agents.css', 'utilities/agents.mjs', 'utilities/agent-worker.mjs',
   'benchmark.json',
   'guides/quickstart.html', 'guides/developer.html', 'guides/scaling.html',
 ];
@@ -42,6 +43,14 @@ const home = fs.readFileSync(index, 'utf8').replaceAll('__PREFRONTAL_BUILD__', b
 const name = 'context-rehearsal.html';
 copy('workspace/context-rehearsal.html', name);
 application.push(name);
+const agentPage = 'domain-agents.html';
+const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+const receipts = JSON.parse(cp.execFileSync(python, ['-B', '-m', 'pilot.domain_agents', '--browser-evidence'], {cwd:root, encoding:'utf8'}));
+const template = fs.readFileSync(path.join(root, 'workspace', agentPage), 'utf8');
+const captured = JSON.stringify(receipts).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+fs.writeFileSync(path.join(output, agentPage), template.replace('__DOMAIN_RECEIPTS__', () => captured));
+application.push(agentPage);
+
 fs.writeFileSync(index, home);
 const files = [...application, ...presentation.map(name => `presentation/${name}`), '.nojekyll'];
 const manifest = {
