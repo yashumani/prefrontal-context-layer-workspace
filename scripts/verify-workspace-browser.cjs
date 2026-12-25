@@ -36,7 +36,8 @@ const release=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'))
 const publicFiles=['index.html','styles.css','app.mjs','core.mjs','formats.mjs','benchmark.json',
   'utilities/authoring.mjs','utilities/oregon-2024.mjs','utilities/rehearsal.css','utilities/rehearsal.mjs',
   'guides/quickstart.html','guides/developer.html','guides/scaling.html','.nojekyll',
-  'presentation/index.html','context-rehearsal.html'];
+  'presentation/index.html','context-rehearsal.html','domain-agents.html',
+  'utilities/agents.css','utilities/agents.mjs','utilities/agent-worker.mjs'];
 assert.deepEqual(release.files.map(file=>file.path).sort(),publicFiles.slice().sort());
 function walkPublic(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walkPublic(path.join(dir,entry.name)):[path.relative(root,path.join(dir,entry.name)).split(path.sep).join('/')]);}
 assert.deepEqual(walkPublic(root).sort(),[...publicFiles,'release.json'].sort());

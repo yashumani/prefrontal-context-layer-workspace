@@ -15,6 +15,10 @@ The ontology relates utilities to the counties they serve. Taxonomy identifies t
 
 Prefrontal organizes context into Data, Metric, Taxonomy, Ontology, Interpretation and Consumption, with shared knowledge across them. The local registry also exercises independent review, release, and consumer-specific access with historical regression fixtures. These exercises are distinct from the public data calculations.
 
+## Nine domain agents and one orchestrator
+
+[Open the domain-agent demo](https://yashumani.github.io/prefrontal-context-layer-workspace/domain-agents.html). A deterministic orchestrator delegates separately to nine specialist agents. Each gets a read-only MCP session scoped to its organization and demo caller. Compare the retail analyst, grid planner and enterprise coordinator, or ask Finance for a Grid Reliability record. The [local runner and access model](pilot/DOMAIN_AGENTS.md) explain the actual stdio calls and the public browser simulation.
+
 ## Browser context workspace
 
 The [browser workspace](workspace/index.html) starts empty. A person can add or
