@@ -7,17 +7,26 @@
   <link rel="stylesheet" href="./utilities/agents.css"><link rel="stylesheet" href="./utilities/board.css">
   <script type="module" src="./utilities/board.mjs"></script>
 </head>
-<body><header><a href="./">Prefrontal workspace</a><a href="./?example=oregon#map">Explore the Oregon context map</a><a href="./domain-agents.html">Nine-domain routing trace ↗</a></header>
-<main>
-  <p class="eyebrow">Utilities / Board review</p><h1>Executive briefing</h1>
-  <p class="intro">Explore Oregon electricity results and Portland General Electric’s financial performance. Each answer shows its reporting scope and evidence.</p>
+<body class="board-page">
+<a class="skip-link" href="#briefing">Skip to briefing</a>
+<header class="mast"><div class="mast-inner">
+  <a class="brand" href="./" aria-label="Prefrontal workspace"><span class="brand-mark" aria-hidden="true">p</span>Prefrontal</a>
+  <nav aria-label="Workspace navigation"><a href="./board.html" aria-current="page">Briefing</a><a href="./?example=oregon#map" aria-label="Explore the Oregon context map">Context map</a><a href="./domain-agents.html">Domain agents</a></nav>
+</div></header>
+<main id="briefing">
+  <section class="board-hero" aria-labelledby="board-title">
+    <div class="hero-copy"><p class="eyebrow">Oregon electricity</p><h1 id="board-title">Executive briefing</h1>
+    <p class="intro">Review statewide electricity results and Portland General Electric’s financial performance.</p></div>
+    <div class="outcome-meter"><output id="coverage" role="status"></output><div id="decision-diagram" aria-hidden="true"></div></div>
+  </section>
+  <div class="board-layout"><aside class="settings"><h2>Briefing controls</h2>
   <form id="board-form">
     <label>Demo caller<select id="board-caller"><option value="retail">Retail analyst</option><option value="coordinator" selected>Enterprise coordinator</option><option value="grid">Grid planner</option></select></label>
     <label>Briefing topic<select id="topic"><option value="opening">Revenue, budget and county variance</option><option value="price">Reconcile revenue, price and volume</option><option value="company">Company performance, 2023–2024</option><option value="mixed">Revenue and grid reliability</option><option value="identity">Request another identity</option><option value="outside">Unrelated question</option><option value="custom">Custom question</option></select></label>
     <label id="sector-label" hidden>Customer sector<select id="board-sector"><option>All sectors</option><option>Residential</option></select></label>
     <label class="question">Board question<textarea id="board-question" maxlength="1000" rows="2" required>What was revenue, did we beat budget, and which county drove the variance?</textarea></label>
     <button type="submit">Review question</button>
-  </form>
-  <section aria-labelledby="result-title"><div class="heading"><h2 id="result-title">Briefing outcome</h2><output id="coverage" role="status"></output></div><div id="answers"></div></section>
-  <details><summary>How this demonstration works</summary><p>The local runner evaluates each supported question under a simulated caller using read-only MCP records. This page displays the captured results. Edited questions must match a supported phrasing in full. An unrecognized question receives a scope caveat. The page makes no model or network calls to answer questions.</p><a href="https://github.com/yashumani/prefrontal-context-layer-workspace/blob/main/pilot/DOMAIN_AGENTS.md">Run the local demonstration ↗</a></details>
+  </form></aside>
+  <section class="board-results" aria-labelledby="result-title"><div class="heading"><h2 id="result-title">Briefing outcome</h2></div><div id="answers"></div></section></div>
+  <details class="demo-notes"><summary>How this demonstration works</summary><p>The local runner evaluates each supported question under a simulated caller using read-only MCP records. This page displays the captured results. Edited questions must match a supported phrasing in full. An unrecognized question receives a scope caveat. The page makes no model or network calls to answer questions.</p><a href="https://github.com/yashumani/prefrontal-context-layer-workspace/blob/main/pilot/DOMAIN_AGENTS.md">Run the local demonstration ↗</a></details>
 </main><template id="captured">__BOARD_RECEIPTS__</template></body></html>

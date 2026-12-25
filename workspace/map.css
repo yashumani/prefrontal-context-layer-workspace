@@ -24,3 +24,22 @@
 .map-matrix caption{text-align:left;padding:.75rem;font-size:.8rem}
 .map-matrix th,.map-matrix td{padding:.5rem;border:1px solid #d2dedc}
 .map-matrix th{background:#e8efee}.map-matrix td[data-density=high]{background:#236d66;color:#fff;font-weight:bold}.map-matrix td[data-density=low]{background:#c7e1d9}.map-matrix td[data-density=empty]{color:#607875}
+
+/* Reading and selection share the same visual grammar as the briefing. */
+#map {--map-pine:#173e37;--map-paper:#fffef9}
+#map-heading{font:500 clamp(2.1rem,4vw,3.8rem)/1.05 Georgia,serif;letter-spacing:-.06em;color:var(--map-pine)}
+#map .map-summary{border-top:1px solid #c7d3c8;padding:.75rem 0 0;font-variant-numeric:tabular-nums}
+.map-lenses button{background:var(--map-paper);border-radius:7px;gap:5px}
+.map-lenses button[aria-pressed=true]{background:var(--map-pine);color:#fff;box-shadow:none}
+.map-lenses button[aria-pressed=true] small{color:#dce8da}
+.map-content .map-overview{border-radius:10px;background:#eef2e9}
+.map-content .map-overview summary,.map-record-title{color:var(--map-pine)}
+.map-fields{border-radius:8px;background:#f0f3eb}
+.map-content button:focus-visible,.map-lenses button:focus-visible{outline:3px solid #a95a25;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+  .map-lenses button,.map-pills button,.map-canvas [role=button] rect{transition:background-color .18s,color .18s,stroke .18s}
+  .map-canvas svg path[stroke]{animation:map-link-in .3s ease-out backwards}
+  .map-record-title,.map-fields{animation:map-select-in .24s cubic-bezier(.2,.78,.24,1)}
+}
+@keyframes map-link-in{from{opacity:.15}to{opacity:1}}
+@keyframes map-select-in{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}

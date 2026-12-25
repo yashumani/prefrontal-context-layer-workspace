@@ -59,6 +59,14 @@ module.exports = async function verifyUtilities(browser, base) {
       await coverage.getByText('1 of 3 answered', {exact:true}).waitFor();
       assert.match(await results.innerText(), /Missing evidence/);
       assert.match(await results.innerText(), /Unsupported breakdown/);
+      const signals = page.locator('#decision-diagram .decision-line');
+      assert.equal(await signals.count(), 3);
+      await results.locator('details summary').first().click();
+      await results.locator('.evidence-source a').first().waitFor();
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.equal(await results.locator('article').first().evaluate(el => getComputedStyle(el).animationName), 'none');
+      assert.equal(await signals.first().evaluate(el => getComputedStyle(el,'::before').animationName), 'none');
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.selectOption('#topic', 'price');
       assert.match(await results.innerText(), /11\.11¢/);
       await page.selectOption('#board-sector', 'Residential');
@@ -66,6 +74,9 @@ module.exports = async function verifyUtilities(browser, base) {
       await page.selectOption('#board-caller', 'retail');
       assert.match(await results.innerText(), /Access restricted/);
       assert.equal(await results.locator('a, dd').count(), 0);
+      assert.equal(await signals.count(),1);
+      assert.equal(await signals.first().getAttribute('data-status'),'access_restricted');
+      await page.emulateMedia({reducedMotion:'no-preference'});
       await page.selectOption('#topic', 'company');
       assert.match(await results.innerText(), /\$512M/);
       assert.equal(await results.locator('[data-status="access_restricted"]').count(), 1);
