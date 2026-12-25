@@ -13,7 +13,7 @@ from .knowledge import KnowledgeRegistry
 
 FIXTURE = Path(__file__).with_name("fixtures") / "utility_domains.json"
 BOARD_FIXTURE = FIXTURE.with_name("board_records.json")
-RELEASE = "oregon-board-2024-v1"
+RELEASE = "oregon-board-2024-v2"
 # Explicit membership: adding a tenth domain grants nobody access automatically.
 GRANTS = {
     "coordinator": ("finance", "rates", "customers", "load", "reliability", "assets",
@@ -87,6 +87,34 @@ class DomainAgent:
             return {**trace, "status":"unavailable", "reason":"domain_unavailable"}
 
 
+def detail_requests(agent, caller, selectors):
+    """Call the scoped Finance tool over one stdio session for this caller."""
+    from .oregon_detail import GUIDANCE, METRIC, SOURCE, TOOL
+    if caller not in GRANTS or agent.domain != "finance":
+        raise ValueError("Unknown caller or detail domain")
+    root = agent.directory
+    command = [sys.executable, "-B", "-m", "pilot.knowledge_mcp", "--oregon-detail",
+               "--database", str(root / "registry.sqlite3"), "--source-root", str(root / "sources"),
+               "--principals", str(root / "principals.json"), "--principal", "finance." + caller,
+               "--workspace", "finance"]
+    for identifier in (METRIC, SOURCE, GUIDANCE):
+        command.extend(["--record-id", identifier])
+    messages = [{"jsonrpc":"2.0", "id":1, "method":"initialize", "params":{
+        "protocolVersion":"2025-11-25", "capabilities":{}, "clientInfo":{"name":"detail-demo","version":"1"}}},
+        {"jsonrpc":"2.0", "method":"notifications/initialized"}]
+    for index, pov in enumerate(selectors, 2):
+        messages.append({"jsonrpc":"2.0","id":index,"method":"tools/call","params":{
+            "name":TOOL, "arguments":{"object_id":METRIC,"version":1,"pov":pov}}})
+    wire = "".join(json.dumps(message) + "\n" for message in messages)
+    run = subprocess.run(command, input=wire, capture_output=True, text=True, encoding="utf-8",
+                         timeout=15, check=True)
+    replies = [json.loads(line) for line in run.stdout.splitlines()]
+    if ([r.get("id") for r in replies] != list(range(1, len(selectors) + 2))
+            or replies[0]["result"].get("protocolVersion") != "2025-11-25"):
+        raise RuntimeError("Incomplete detail tool exchange")
+    return [r["result"]["structuredContent"] for r in replies[1:]]
+
+
 def provision(directory):
     """Trusted demo setup. Each worker has its own store, source root and consumer identities."""
     fixtures = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -119,8 +147,11 @@ def provision(directory):
             for key, extra in board_records.get(domain, {}).items():
                 extra_id = f"context:{domain}.{key}"
                 write_json(sources / (key + ".json"), extra)
-                details = {k: extra[k] for k in ("source", "values") if k in extra}
+                details = {k: extra[k] for k in ("source", "values", "data") if k in extra}
                 extra_record = {**record, "id":extra_id, "claim":extra["summary"],
+                                "layer":extra.get("layer", "data"),
+                                "dependencies":[{"id":f"context:{domain}.{name}", "version":1}
+                                                for name in extra.get("pins", [])],
                                 "evidence":[registry.evidence(key + ".json")],
                                 "content":{**record["content"], "text":json.dumps(details),
                                            "limits":[extra["limit"]]}}
@@ -170,12 +201,15 @@ def main():
     mode.add_argument("--browser-evidence", action="store_true")
     mode.add_argument("--board-evidence", action="store_true")
     mode.add_argument("--question", help="Evaluate a board question under the selected caller")
+    mode.add_argument("--detail-pov", help="Extract public Oregon revenue detail using a POV string")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="prefrontal-domains-") as tmp:
         agents, names = provision(Path(tmp))
         from . import board_briefing
         if args.board_evidence:
             output = board_briefing.snapshot(agents)
+        elif args.detail_pov is not None:
+            output, = detail_requests(agents["finance"], args.caller, [args.detail_pov])
         elif args.question is not None:
             output = board_briefing.answer(agents, args.caller, args.question)
         elif args.browser_evidence:

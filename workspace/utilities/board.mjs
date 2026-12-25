@@ -106,3 +106,57 @@ question.addEventListener('input', () => {
 });
 element('board-form').addEventListener('submit', event => {event.preventDefault(); render();});
 render();
+
+const detailSector = element('detail-sector');
+const detailGrain = element('detail-grain');
+function renderDetail() {
+  const params = new URLSearchParams({state:'OR', year:'2024', rows:detailGrain.value, aggregation:'none'});
+  if (detailSector.value) params.set('sector', detailSector.value);
+  const receipt = bundle.details[caller.value]?.[params.toString()];
+  const output = element('detail-output');
+  const status = element('detail-status');
+  output.replaceChildren();
+  if (!receipt?.ok) {
+    status.textContent = receipt?.error === 'access_denied'
+      ? 'Access restricted for this demo caller.' : 'Detail unavailable.';
+    return;
+  }
+  const detail = receipt.detail;
+  status.textContent = detail.status === 'returned'
+    ? detail.rows.length + (detail.rows.length === 1 ? ' published observation' : ' published observations')
+    : detail.reason;
+  if (detail.rows.length) {
+    const table = append(output, 'table', '');
+    append(table, 'caption', 'Retail electricity revenue');
+    const head = table.createTHead().insertRow();
+    for (const label of ['Sector', 'Revenue (' + detail.units + ')']) append(head, 'th', label).scope = 'col';
+    const body = table.createTBody();
+    for (const row of detail.rows) {
+      const tr = body.insertRow();
+      append(tr, 'th', row.sector).scope = 'row';
+      append(tr, 'td', row.revenue.toLocaleString('en-US'));
+    }
+  }
+  const context = append(output, 'details', '');
+  append(context, 'summary', 'Point of view, source and caveats');
+  append(context, 'p', detail.object.address + ' · ' + detail.object.id + ' · v' + detail.object.version);
+  append(context, 'code', detail.pov);
+  append(context, 'p', 'Published grain · ' + detail.grain.join(' × '));
+  const limits = append(context, 'ul', '');
+  for (const caveat of detail.caveats) append(limits, 'li', caveat);
+  append(context, 'a', 'EIA · Table 3 ↗').href = detail.publication;
+  append(context, 'p', 'Captured demo release · ' + detail.release).className = 'meta';
+  const download = append(output, 'button', 'Download detail JSON');
+  download.type = 'button';
+  download.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(detail, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'oregon-revenue-detail.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+}
+for (const input of [caller, detailGrain, detailSector]) input.addEventListener('change', renderDetail);
+renderDetail();

@@ -32,3 +32,17 @@ python -B -m pilot.domain_agents --caller grid --question "How did Portland Gene
 ```
 
 The question policy matches whole supported phrasings, including the compound opening question. Multiple independent questions can be separated by question marks. Unknown wording yields a caveat without reading a domain. Each answer requires the selected caller’s grants and the expected release, record, version and evidence. The deterministic consumer calculates state or residential price using Finance revenue and Load Planning sales for the same sector. The company comparison uses a separate pair of records from Portland General Electric’s FY2024 Form 10-K. The browser replays public per-caller results. Neither the selector nor the static output authenticates an enterprise user.
+
+## POV detail extraction
+
+On the executive briefing, **Retail revenue detail** displays the selected demo caller's captured result. Choose a sector, change the row dimension, inspect the caveats, or download the complete JSON result. Pages serves a public snapshot. Use the local runner for a fresh, permission-checked MCP call.
+
+```sh
+python -B -m pilot.domain_agents --caller retail --detail-pov 'state=OR&year=2024&rows=sector&aggregation=none&sector=Residential'
+python -B -m pilot.domain_agents --caller coordinator --detail-pov 'state=OR&year=2024&rows=sector&aggregation=none'
+python -B -m pilot.domain_agents --caller retail --detail-pov 'state=OR&year=2024&rows=county&aggregation=none'
+```
+
+For a provisioned demo store, enable `--oregon-detail` on the Finance knowledge MCP process and allowlist the metric and both dependencies. Call `prefrontal_extract_detail` with `object_id=context:finance.sector_revenue`, integer `version=1` and a `pov` string as above. The process binds the caller. Each read validates the active release, current grant, source evidence and versioned guidance. The readable address is a display label. Exact ID, version and release identify the delivered object. Public demo review is simulated.
+
+A successful `prefrontal.detail.v1` result supplies rows, filters, grain, units, release, validity, source publication, evidence hashes and caveats. A county request returns an empty row set and the allocation caveat. A grid caller receives an access error with no detail. Unsupported selectors are rejected in full. The only admitted source is the 2024 Oregon public snapshot. The statewide total checks the source rows and never appears as a detail row.

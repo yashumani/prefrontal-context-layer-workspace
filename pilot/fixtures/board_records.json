@@ -6,6 +6,56 @@
       "limit": "Statewide annual revenue in thousands of dollars. All sectors includes residential customers.",
       "values": {"All sectors": 6628504, "Residential": 2905555}
     },
+    "sector_revenue_source": {
+      "summary": "EIA Table 3 · Oregon sector revenue",
+      "source": "https://www.eia.gov/electricity/sales_revenue_price/pdf/table_3.pdf",
+      "limit": "The statewide total is a separate published check. Exclude it from sector detail.",
+      "data": {
+        "state": "OR",
+        "year": 2024,
+        "units": "thousand USD",
+        "grain": [
+          "state",
+          "year",
+          "sector"
+        ],
+        "rows": [
+          {
+            "sector": "Residential",
+            "revenue": 2905555
+          },
+          {
+            "sector": "Commercial",
+            "revenue": 2494169
+          },
+          {
+            "sector": "Industrial",
+            "revenue": 1226001
+          },
+          {
+            "sector": "Transportation",
+            "revenue": 2779
+          }
+        ],
+        "published_total": 6628504
+      }
+    },
+    "revenue_guidance": {
+      "summary": "Retail revenue reporting limits",
+      "layer": "interpretation",
+      "source": "https://www.eia.gov/electricity/sales_revenue_price/pdf/table_3.pdf",
+      "limit": "Service territory identifies counties served. County revenue requires a county-level allocation."
+    },
+    "sector_revenue": {
+      "summary": "Retail electricity revenue",
+      "layer": "metric",
+      "source": "https://www.eia.gov/electricity/sales_revenue_price/pdf/table_3.pdf",
+      "limit": "Use published annual Oregon revenue at its reported grain.",
+      "pins": [
+        "sector_revenue_source",
+        "revenue_guidance"
+      ]
+    },
     "company_results": {
       "summary": "Portland General Electric reported total revenue of $3,440M in 2024 and $2,923M in 2023. Operating expenses rose from $2,527M to $2,928M. Operating income rose from $396M to $512M. Retail revenue rose $368M to $2,815M. Management attributed $226M of the retail increase to the annual power-cost price adjustment and $146M to other changes in the average price of deliveries, with other factors partly offsetting these increases.",
       "source": "https://investors.portlandgeneral.com/static-files/dc0916fc-8a11-486e-862c-71076e9480b2",

@@ -28,5 +28,14 @@
     <button type="submit">Review question</button>
   </form></aside>
   <section class="board-results" aria-labelledby="result-title"><div class="heading"><h2 id="result-title">Briefing outcome</h2></div><div id="answers"></div></section></div>
+  <section class="detail-view" id="revenue-detail" aria-labelledby="detail-title">
+    <header class="detail-head"><div><p class="eyebrow">Oregon · 2024</p><h2 id="detail-title">Retail revenue detail</h2>
+      <p>Explore the published observations for the selected demo caller.</p></div>
+      <div class="detail-controls">
+        <label>Sector filter<select id="detail-sector"><option value="">All sectors</option><option>Residential</option><option>Commercial</option><option>Industrial</option><option>Transportation</option></select></label>
+        <label>Show rows by<select id="detail-grain"><option value="sector">Sector</option><option value="county">County</option></select></label>
+      </div></header>
+    <p role="status" id="detail-status"></p><div id="detail-output"></div>
+  </section>
   <details class="demo-notes"><summary>How this demonstration works</summary><p>The local runner evaluates each supported question under a simulated caller using read-only MCP records. This page displays the captured results. Edited questions must match a supported phrasing in full. An unrecognized question receives a scope caveat. The page makes no model or network calls to answer questions.</p><a href="https://github.com/yashumani/prefrontal-context-layer-workspace/blob/main/pilot/DOMAIN_AGENTS.md">Run the local demonstration ↗</a></details>
 </main><template id="captured">__BOARD_RECEIPTS__</template></body></html>
