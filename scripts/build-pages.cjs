@@ -11,7 +11,7 @@ if (path.dirname(output) !== root || path.basename(output) !== '_site') {
   throw new Error('Build output must be the repository _site directory.');
 }
 const application = [
-  'index.html', 'styles.css', 'app.mjs', 'core.mjs', 'formats.mjs', 'utilities/authoring.mjs', 'utilities/oregon-2024.mjs',
+  'index.html', 'styles.css','map.css','context-map.mjs', 'app.mjs', 'core.mjs', 'formats.mjs', 'utilities/authoring.mjs', 'utilities/oregon-2024.mjs',
   'utilities/rehearsal.css', 'utilities/rehearsal.mjs',
   'utilities/board.css', 'utilities/board.mjs', 'utilities/agents.css', 'utilities/agents.mjs', 'utilities/agent-worker.mjs',
   'benchmark.json',

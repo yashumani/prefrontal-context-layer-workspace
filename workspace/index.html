@@ -10,6 +10,7 @@
   <title>Context workspace · Prefrontal</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./map.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to workspace</a>
@@ -30,6 +31,7 @@
       <button type="button" data-view="find"><span class="step-dot">2</span>Find context <span id="record-count" class="count">0</span></button>
       <button type="button" data-view="deliver"><span class="step-dot">3</span>Compose and export</button>
       <button type="button" data-view="storage"><span class="step-dot">4</span>Storage and recovery</button>
+      <button type="button" data-view="map">Context map</button>
     </nav>
     <div class="workspace-layout">
       <div class="work-area">
@@ -55,6 +57,11 @@
             <div class="form-grid"><label>Document format<select id="import-format"><option value="json">Canonical JSON</option><option value="yaml">Bounded YAML</option><option value="markdown">Profiled Markdown</option></select></label><label>Choose a file <span class="optional">optional</span><input id="import-file" type="file" accept=".json,.yaml,.yml,.md,.txt"></label><label class="full">Record document<textarea id="import-text" rows="13" maxlength="266240" spellcheck="false" required placeholder="Paste one canonical record. Import never grants approval."></textarea></label></div><p class="small">Import one record at a time. To restore all records and original submissions, use Storage and recovery. <a href="./guides/developer.html">See the exact JSON, YAML and Markdown profiles.</a></p><button type="submit" class="primary">Validate import</button>
           </form>
           <div id="validation-panel" class="validation-panel" hidden><div class="section-head"><h3 id="validation-heading">Validation result</h3><span id="validation-badge" class="badge"></span></div><div id="validation-result"></div><details><summary>Inspect the exact proposed record</summary><pre id="proposed-record" tabindex="0"></pre></details><div class="action-row"><button type="button" id="save-record" class="primary" disabled>Save record on this device</button><span class="small">No server upload. No semantic approval.</span></div></div>
+        </section>
+        <section id="map" class="view" aria-labelledby="map-heading" hidden>
+          <div class="section-head"><h2 id="map-heading">Context map</h2></div>
+          <p class="section-copy">Explore records in this authoring workspace. Select a layer, follow a versioned link, or trace which records depend on a definition.</p>
+          <p class="map-summary"></p><div class="map-lenses" role="group" aria-label="Explore by layer"></div><div class="map-content"></div>
         </section>
         <section id="find" class="view" aria-labelledby="find-heading" hidden>
           <div class="section-head"><div><p class="eyebrow">FIND → INSPECT</p><h2 id="find-heading">Find your context</h2></div></div><p class="section-copy">This authoring search includes local drafts. Check the save state to see whether the browser retained this work. A search match is not proof of approval or permission.</p>

@@ -75,6 +75,28 @@ module.exports = async function verifyUtilities(browser, base) {
       assert.match(await results.innerText(), /Outside supported scope/);
       assert.equal(await results.locator('a').count(), 0);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.getByRole('link', {name:'Explore the Oregon context map'}).click();
+      const map = page.locator('#map');
+      await map.locator('.map-summary').getByText(/13 current records/).waitFor();
+      await map.getByRole('button',{name:/^Taxonomy/}).click();
+      assert.equal(await map.locator('.map-pills button').count(), 3);
+      await map.getByRole('button',{name:'Optional · Customer sector'}).click();
+      assert.equal(await map.locator('.map-record-title').innerText(), 'Customer sector');
+      await map.locator('.map-overview summary').click();
+      const svg = map.locator('.map-overview svg');
+      assert.equal(await svg.getByRole('button').count(),13);
+      await svg.getByRole('button',{name:'Explore Retail price guidance version 1'}).click();
+      assert.match(await map.innerText(), /Downstream impact · 1 current records/);
+      const downloading = page.waitForEvent('download');
+      await map.getByRole('button',{name:'Download record graph (SVG)'}).click();
+      assert.equal((await downloading).suggestedFilename(),'GUIDE_RETAIL_PRICE-v1-relationships.svg');
+      await map.getByRole('button',{name:/^Consumption/}).click();
+      assert.match(await map.innerText(), /Compose a point of view/);
+      await page.locator('#return-user').click();
+      await page.locator('[data-view="map"]').click();
+      await map.getByRole('heading',{name:'Your workspace is empty'}).waitFor();
+      assert.equal(await map.locator('svg').count(),0);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
     } finally { await context.close(); }
   }

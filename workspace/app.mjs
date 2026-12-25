@@ -5,6 +5,7 @@ import {
   canonical, hash, byteLength, exportWorkspace, importWorkspace,
   loadWorkspace, saveWorkspace, storageKey,
 } from './core.mjs';
+import { contextMap } from './context-map.mjs';
 import { createDemo } from './utilities/authoring.mjs';
 
 const $ = id => document.getElementById(id);
@@ -77,7 +78,12 @@ function clearConsumer(){consumer=null;composeEpoch++;$('consumer-panel').hidden
 function invalidateCandidate(){formEpoch++;candidate=null;candidateRevision=null;$('save-record').disabled=true;if(!$('validation-panel').hidden){$('validation-badge').textContent='Changed · validate again';$('validation-result').replaceChildren(node('p','The proposal or workspace changed. Validate again before you save.'));} }
 function markFormChanged(){formDirty=true;invalidateCandidate();}
 function renderTrace(){const defaults={submitted:'Nothing submitted yet.',validated:'Check structure and relationships.',saved:'No browser save confirmed.',found:'Search your stored records.',composed:'Select exact IDs and versions.',received:'Inspect the export before a consumer uses it.'};for(const key of Object.keys(defaults)){const el=$(`trace-${key}`);el.textContent=trace[key]||defaults[key];el.closest('li').classList.toggle('done',Boolean(trace[key]));} }
-function setView(view,focus=false){activeView=view;for(const el of document.querySelectorAll('.view'))el.hidden=el.id!==view;for(const button of document.querySelectorAll('[data-view]')){if(button.dataset.view===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}if(view==='find')runSearch(true);if(view==='storage')renderStorage();if(view==='deliver')renderCompose();if(focus){const heading=$(view).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});} }
+const renderMap = contextMap($('map'), {
+  inspect: record => action(async () => {setView('find'); await inspectRecord(record);}),
+  compose: () => setView('deliver', true),
+  openExample: () => action(async () => {await switchMode('demo'); setView('map', true);}),
+});
+function setView(view,focus=false){activeView=view;for(const el of document.querySelectorAll('.view'))el.hidden=el.id!==view;for(const button of document.querySelectorAll('[data-view]')){if(button.dataset.view===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}if(view==='map')renderMap(state,consumer);if(view==='find')runSearch(true);if(view==='storage')renderStorage();if(view==='deliver')renderCompose();if(focus){const heading=$(view).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});} }
 function setMethod(next){method=next;$('author-form').hidden=next!=='author';$('import-form').hidden=next!=='import';$('author-method').setAttribute('aria-pressed',String(next==='author'));$('import-method').setAttribute('aria-pressed',String(next==='import'));invalidateCandidate();$('validation-panel').hidden=true;}
 
 function mappingRow(container,key='',value=''){
@@ -190,7 +196,7 @@ async function inspectRecord(record){
 }
 function renderCompose(){const records=latestRecords();const oldMeasure=$('compose-measure').value;const measures=records.filter(r=>r.kind==='measure');const select=$('compose-measure');select.replaceChildren();const blank=node('option','No measure selected');blank.value='';select.append(blank);for(const measure of measures){const option=recordOption(measure);option.value=measure.id;select.append(option);}select.value=measures.some(r=>r.id===oldMeasure)?oldMeasure:'';fillReference($('compose-roots'),records.filter(r=>r.kind!=='member'&&r.kind!=='measure'),true,selectedValues($('compose-roots')));renderSelectors();}
 function renderSelectors(){const container=$('selector-fields');const selectedBefore={};for(const control of container.querySelectorAll('select'))selectedBefore[control.dataset.dimension]=control.value;container.replaceChildren();const measure=latestRecords().find(r=>r.id===$('compose-measure').value);if(!measure){container.append(node('p','Choose a measure to see its supported selectors. For knowledge-only context, choose supporting records below.','selector-empty'));return;}const required=measure.spec.required_dimensions;const dimensions=[...required,...measure.spec.optional_dimensions];if(!dimensions.length)container.append(node('p','This measure declares no dimensions.','selector-empty'));for(const id of dimensions){const dimension=latestRecords().find(r=>r.id===id);const label=node('label',`${dimension?.name||id} · ${required.includes(id)?'required':'optional'}`);const select=node('select');select.dataset.dimension=id;select.id=`selector-${id}`;const blank=node('option',required.includes(id)?'Choose one member':'All / no selector');blank.value='';select.append(blank);for(const member of latestRecords().filter(r=>r.kind==='member'&&r.spec.dimension===id)){const option=recordOption(member);option.value=member.id;select.append(option);}if([...select.options].some(o=>o.value===selectedBefore[id]))select.value=selectedBefore[id];select.addEventListener('change',clearConsumer);label.append(select,node('span',id,'field-help'));container.append(label);}}
-function renderAll(){renderHeader();renderStorage();if(activeView==='find')runSearch(true);if(activeView==='deliver')renderCompose();$('record-inspector').hidden=!selected;renderTrace();}
+function renderAll(){if(activeView==='map')renderMap(state,consumer);renderHeader();renderStorage();if(activeView==='find')runSearch(true);if(activeView==='deliver')renderCompose();$('record-inspector').hidden=!selected;renderTrace();}
 function download(text,name,type='application/json'){const blob=new Blob([text],{type:`${type};charset=utf-8`});const url=URL.createObjectURL(blob);const a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function switchMode(mode){modeCache.set(state.mode,{state,token,persistence,draft:captureDraft(),trace:{...trace},view:activeView});clearConsumer();selected=null;restoreCandidate=null;$('restore-preview').hidden=true;hideMessage();const cached=modeCache.get(mode);modeCache.delete(mode);if(cached){state=cached.state;token=cached.token;persistence=cached.persistence;Object.keys(trace).forEach(k=>delete trace[k]);Object.assign(trace,cached.trace);restoreDraft(cached.draft);setView(cached.view);}else{try{const loaded=storage?await loadWorkspace(storage,mode):{workspace:null,token:null};state=loaded.workspace||(mode==='demo'?await createDemo():createWorkspace('My context workspace',mode));token=loaded.token;persistence={status:loaded.workspace?'saved':'not_saved',message:loaded.workspace?'Stored workspace loaded and validated.':'No browser save confirmed.'};}catch(error){state=mode==='demo'?await createDemo():createWorkspace('My context workspace',mode);token=error?.details?.recoveryToken||null;persistence={status:'not_saved',message:storageLoadMessage(error)};showMessage(persistence.message,true);}Object.keys(trace).forEach(k=>delete trace[k]);resetForm();setView(mode==='demo'?'find':'build');}renderAll();}
 
@@ -245,3 +251,8 @@ for(const [kind,label] of Object.entries(kindNames)){const option=node('option',
 try{storage=window.localStorage;}catch{}
 try{const loaded=storage?await loadWorkspace(storage,'user'):{workspace:null,token:null};if(loaded.workspace){state=loaded.workspace;token=loaded.token;persistence={status:'saved',message:'Stored workspace loaded and validated.'};}}catch(error){token=error?.details?.recoveryToken||null;persistence={status:'not_saved',message:storageLoadMessage(error)};showMessage(persistence.message,true);}
 resetForm();renderAll();
+
+if (location.hash === '#map') {
+  if (new URLSearchParams(location.search).get('example') === 'oregon') await switchMode('demo');
+  setView('map');
+}
