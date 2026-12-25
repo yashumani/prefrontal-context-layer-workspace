@@ -136,4 +136,17 @@ def snapshot(agents):
         runs[caller] = {part:decide(part, read) for part in TITLES}
         if any(item["status"] == "unavailable" for item in runs[caller].values()):
             raise RuntimeError("Cannot publish an incomplete board snapshot")
-    return {"questions":CATALOG, "rules":RULES, "question_start":QUESTION_START, "runs":runs, "outside":OUTSIDE}
+    from .domain_agents import detail_requests
+    from .oregon_detail import SECTORS, selector
+    selectors = [selector(sector, grain) for grain in ("sector","county") for sector in (None, *SECTORS)]
+    details = {}
+    for caller in GRANTS:
+        receipts = detail_requests(agents["finance"], caller, selectors)
+        for pov, receipt in zip(selectors, receipts):
+            if "finance" not in GRANTS[caller]:
+                if receipt != {"ok":False, "error":"access_denied"}:
+                    raise RuntimeError("Unexpected detail permission result")
+            elif receipt.get("detail", {}).get("pov") != pov:
+                raise RuntimeError("Incomplete detail snapshot")
+        details[caller] = dict(zip(selectors, receipts))
+    return {"details":details, "questions":CATALOG, "rules":RULES, "question_start":QUESTION_START, "runs":runs, "outside":OUTSIDE}

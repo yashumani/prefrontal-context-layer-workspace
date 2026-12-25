@@ -72,3 +72,18 @@
 @media(max-width:400px){
   #board-form{grid-template-columns:1fr}#answers dl{grid-template-columns:1fr;gap:8px}#answers dl>div{border:0;padding:0;display:flex;align-items:baseline;justify-content:space-between;gap:.4rem}
 }
+
+.detail-view{margin:1.5rem 0;padding:clamp(1rem,3vw,2.25rem);border:1px solid #cbd3c8;border-radius:12px;background:#fffef9;color:#153c34}
+.detail-head,.detail-controls{display:flex;flex-wrap:wrap;align-items:end;gap:1rem 2rem}
+.detail-head{justify-content:space-between;margin-bottom:1rem}
+.detail-head h2{margin:.2rem 0;font-size:clamp(1.45rem,3vw,2rem)}
+.detail-head p,.detail-view .meta{margin:.25rem 0}
+.detail-controls label{display:grid;gap:.3rem;min-width:9rem}
+.detail-controls select{max-width:100%}
+.detail-view table{width:100%;border-collapse:collapse;margin:.75rem 0;font-variant-numeric:tabular-nums}
+.detail-view th,.detail-view td{padding:.55rem .3rem;text-align:left;border-bottom:1px solid #dce1d7}
+.detail-view th:last-child,.detail-view td:last-child{text-align:right}
+.detail-view caption{text-align:left;font-weight:650;padding:.5rem 0}
+.detail-view code{display:block;overflow-wrap:anywhere;font-size:.85rem}
+.detail-view summary{cursor:pointer;font-weight:650}
+.detail-view button{margin-top:.75rem}
