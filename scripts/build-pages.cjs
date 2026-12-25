@@ -11,17 +11,13 @@ if (path.dirname(output) !== root || path.basename(output) !== '_site') {
   throw new Error('Build output must be the repository _site directory.');
 }
 const application = [
-  'index.html', 'styles.css', 'app.mjs', 'core.mjs', 'formats.mjs', 'demo.mjs',
+  'index.html', 'styles.css', 'app.mjs', 'core.mjs', 'formats.mjs', 'utilities/authoring.mjs', 'utilities/oregon-2024.mjs',
+  'utilities/rehearsal.css', 'utilities/rehearsal.mjs',
   'benchmark.json',
   'guides/quickstart.html', 'guides/developer.html', 'guides/scaling.html',
 ];
-const presentation = [
-  'best-practices.html', 'motion-preview.html', 'decisions.html', 'story.html',
-  'index.html', 'styles.css', 'app.js', 'diagrams.js', 'cost-lab.js', 'cost-lab.css',
-  'presentation-content.json',
-];
+const presentation = ['index.html'];
 for (const name of application) if (!fs.statSync(path.join(root, 'workspace', name)).isFile()) throw new Error(`Missing application file: ${name}`);
-for (const name of presentation) if (!fs.statSync(path.join(root, name)).isFile()) throw new Error(`Missing presentation file: ${name}`);
 
 const commitFlag = process.argv.indexOf('--commit');
 const git = cp.spawnSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'});
@@ -39,18 +35,14 @@ function copy(source, destination) {
   fs.copyFileSync(path.join(root, source), target);
 }
 for (const name of application) copy(path.join('workspace', name), name);
-for (const name of presentation) copy(name, path.join('presentation', name));
+copy('workspace/utilities/briefing.html', 'presentation/index.html');
 fs.writeFileSync(path.join(output, '.nojekyll'), '');
 const index = path.join(output, 'index.html');
 const home = fs.readFileSync(index, 'utf8').replaceAll('__PREFRONTAL_BUILD__', buildLabel);
 const name = 'context-rehearsal.html';
-const html = cp.execFileSync(process.execPath, ['scripts/build-intake-rehearsal.mjs'], {cwd: root});
-fs.writeFileSync(path.join(output, name), html);
+copy('workspace/context-rehearsal.html', name);
 application.push(name);
-const anchor = '<a href="./guides/quickstart.html">';
-if (!home.includes(anchor)) throw new Error('Workspace navigation changed');
-const link = '<a href="./context-rehearsal.html" target="_blank" rel="noopener">Context rehearsal ↗</a>';
-fs.writeFileSync(index, home.replace(anchor, link + anchor));
+fs.writeFileSync(index, home);
 const files = [...application, ...presentation.map(name => `presentation/${name}`), '.nojekyll'];
 const manifest = {
   schema: 'prefrontal.pages.build.v1', source_commit: dirty ? null : commit,

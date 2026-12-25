@@ -48,7 +48,7 @@ Start with [workspace/index.html](workspace/index.html), the
 [quickstart](workspace/guides/quickstart.html),
 [developer contract](workspace/guides/developer.html) and
 [storage and scale guide](workspace/guides/scaling.html). Preserve the generated
-presentation separately; the assembled Pages site keeps it under `presentation/`.
+presentation separately; the assembled Pages site serves the utilities briefing under `presentation/`.
 
 A context agent orchestrates submission, validation, storage, search, composition
 and delivery. It does not act as an analyst or answering agent, execute a
@@ -58,9 +58,9 @@ Downstream consumers retain their task logic, answers and native execution.
 The static browser application uses local rules; it has no live LLM or backend.
 
 Keep the user workspace empty until an explicit submission or import. The
-optional synthetic demo uses a separate mode and storage key. Do not overwrite,
+optional utilities example uses a separate mode and storage key. Do not overwrite,
 silently merge into or prefill user records from the demo or any private corpus.
-Publish only application code and explicitly synthetic sample assets.
+Publish application code, cited public utility data, and explicitly labeled simulated review examples.
 
 Browser records and local review notes are proposals and unauthenticated
 attestations. They never become registry approval, source access or a release by

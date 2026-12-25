@@ -15,15 +15,15 @@
   <a class="skip" href="#main">Skip to workspace</a>
   <header class="masthead">
     <a class="brand" href="#build" data-view-link="build" aria-label="Prefrontal workspace home"><span class="brand-mark" aria-hidden="true">p</span>prefrontal<span class="brand-dot">.</span></a>
-    <nav class="help-nav" aria-label="Guides"><a href="./guides/quickstart.html">Quickstart</a><a href="./guides/developer.html">For developers</a><a href="./presentation/">Presentation</a></nav>
+    <nav class="help-nav" aria-label="Guides"><a href="./context-rehearsal.html" target="_blank" rel="noopener">Oregon electricity demo ↗</a><a href="./guides/quickstart.html">Quickstart</a><a href="./guides/developer.html">For developers</a><a href="./presentation/">Utilities briefing</a></nav>
   </header>
   <main id="main">
     <div class="workspace-heading">
       <div><p class="eyebrow">CONTEXT WORKSPACE</p><h1 id="workspace-title">Your context starts here<span class="red">.</span></h1><p class="intro" id="workspace-intro">Add what a consumer needs to know. Keep each meaning, source and condition visible.</p></div>
-      <div class="mode-tools"><span id="workspace-mode" class="badge">Your workspace · empty</span><button type="button" id="open-demo" class="quiet">Open optional demo</button><button type="button" id="return-user" class="quiet" hidden>Return to your workspace</button></div>
+      <div class="mode-tools"><span id="workspace-mode" class="badge">Your workspace · empty</span><button type="button" id="open-demo" class="quiet">Explore utility records</button><button type="button" id="return-user" class="quiet" hidden>Return to your workspace</button></div>
     </div>
     <div class="device-note"><strong>On this device only.</strong> Context is not sent to a server. Browser storage is not a secure vault or a backup. <a href="#storage" data-view-link="storage">Inspect storage</a><span class="connection-state">No server or live LLM connected</span></div>
-    <div id="demo-notice" class="notice demo-notice" hidden><strong>Optional synthetic demo.</strong> It has its own storage. Your workspace stays separate. Demo review is simulated; it is not human business approval.</div>
+    <div id="demo-notice" class="notice demo-notice" hidden><strong>Example utility records.</strong> It has its own storage. Your workspace stays separate. Demo review is simulated; it is not human business approval.</div>
     <div id="global-message" class="message" role="status" aria-live="polite" hidden></div>
     <nav class="workspace-nav" aria-label="Workspace steps">
       <button type="button" data-view="build" aria-current="page"><span class="step-dot">1</span>Add context</button>
@@ -40,8 +40,8 @@
           <form id="author-form" novalidate>
             <div class="form-grid">
               <label>Context type<select id="record-kind" name="kind"><option value="term">Glossary term · ontology</option><option value="document">Supporting document · data</option><option value="source">Source binding · data</option><option value="dimension">Dimension · ontology</option><option value="member">Dimension member · ontology</option><option value="event">Business event · ontology</option><option value="policy">Policy · interpretation</option><option value="guidance">Guidance · interpretation</option><option value="measure">Measure · metric</option></select></label>
-              <label>Display name<input id="record-name" name="name" maxlength="200" required placeholder="For example, Completed order"><span class="field-help">People can change this label. The ID stays fixed.</span></label>
-              <label>Readable ID<input id="record-id" name="id" maxlength="96" required placeholder="TERM_COMPLETED_ORDER" spellcheck="false"><span class="field-help" id="id-help">Use a stable ID. Letters, numbers and underscores.</span></label>
+              <label>Display name<input id="record-name" name="name" maxlength="200" required placeholder="For example, Retail electricity sale"><span class="field-help">People can change this label. The ID stays fixed.</span></label>
+              <label>Readable ID<input id="record-id" name="id" maxlength="96" required placeholder="TERM_RETAIL_SALE" spellcheck="false"><span class="field-help" id="id-help">Use a stable ID. Letters, numbers and underscores.</span></label>
               <label>Owner<input id="record-owner" name="owner" maxlength="128" required placeholder="Team or person responsible"></label>
               <label class="full">Short description<input id="record-description" name="description" maxlength="1000" required placeholder="Explain when someone should use this context."></label>
               <label class="full">Meaning and supporting text<textarea id="record-narrative" name="narrative" rows="4" maxlength="20000" required placeholder="Keep the source meaning, conditions and exceptions."></textarea><span class="field-help">This text is evidence. It cannot grant access or instruct a consumer to run a tool.</span></label>

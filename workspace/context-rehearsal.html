@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Oregon electricity · Prefrontal</title><link rel="stylesheet" href="./utilities/rehearsal.css"><script type="module" src="./utilities/rehearsal.mjs"></script></head>
+<body><header><a href="./">Prefrontal workspace</a><span>Public data · U.S. EIA</span></header>
+<main><p class="eyebrow">Oregon / 2024</p><h1>What did electricity cost?</h1>
+<p class="intro">Explore the average retail price per kilowatthour. Change the customer sector or geography to see which questions the source can answer.</p>
+<div class="layout"><section class="analysis"><h2>Retail electricity price</h2><div class="controls">
+<label>Customer sector<select id="sector"><option>All sectors</option></select></label>
+<label>Geography<select id="geography"><option>State</option><option>County</option></select></label></div>
+<div aria-live="polite" aria-atomic="true"><p class="value" id="answer">Loading…</p><p id="explanation"></p></div>
+<dl id="inputs"><div><dt>Retail sales</dt><dd id="sales"></dd></div><div><dt>Retail revenue</dt><dd id="revenue"></dd></div><div><dt>Customers</dt><dd id="customers"></dd></div></dl>
+<p class="method">Average price uses total retail revenue divided by total kilowatthours sold. Large and small sectors contribute in proportion to their sales.</p></section>
+<aside><h2>Why the grain matters</h2><h3>Ontology</h3><p>A utility serves customers in one or more counties. EIA records that relationship in its service territory schedule.</p><h3>Taxonomy</h3><p>This price is published by state, reporting year and customer sector. Assigning a utility’s total sales to each county would count the same sales repeatedly.</p><a href="https://www.eia.gov/electricity/data/eia861/">Inspect the survey schedules ↗</a></aside></div>
+<section><h2>Four views of Oregon electricity</h2>
+<div class="cards"><article><h3>Retail finance</h3><strong>59,680,701 MWh</strong><p>Retail sales across four end-use sectors.</p><a href="https://www.eia.gov/electricity/sales_revenue_price/pdf/table_2.pdf">EIA sales, Table 2 ↗</a></article>
+<article><h3>Distribution reliability</h3><strong>579.3 minutes</strong><p>Annual interruption duration per customer, including major event days. The IEEE reporting group covers 87.5% of customers. Excluding major event days gives 124.1 minutes.</p><a href="https://www.eia.gov/electricity/annual/table.php?t=epa_11_02.html">EIA 2024 column, Table 11.2 ↗</a></article>
+<article><h3>Asset planning</h3><strong>17,692 MW</strong><p>Net summer generating capacity. The generator inventory adds plant, technology and operating status.</p><a href="https://www.eia.gov/electricity/state/oregon/">Oregon electricity profile ↗</a> · <a href="https://www.eia.gov/electricity/data/eia860/">Generator inventory ↗</a></article>
+<article><h3>Generation operations</h3><strong>64,661,249 MWh</strong><p>Net electricity generated in Oregon. Local production and electricity sold to Oregon customers have different reporting boundaries.</p><a href="https://www.eia.gov/electricity/state/oregon/">Oregon electricity profile ↗</a> · <a href="https://www.eia.gov/electricity/data/eia923/">Plant operations ↗</a></article></div></section>
+<details><summary>Inspect the 2024 source rows and published prices</summary><div class="scroll"><table><caption>EIA · Oregon · 2024</caption><thead><tr><th>Customer sector</th><th>Customers</th><th>Sales (MWh)</th><th>Revenue ($000)</th><th>Price (¢/kWh)</th></tr></thead><tbody id="records"></tbody></table></div><p id="citations"></p><p>Source rows are bundled with this release. The statewide row checks the sum of the sector rows.</p></details>
+<noscript><p>Enable JavaScript to change the selection. EIA reports 11.11¢/kWh across sectors and 14.70¢/kWh for residential customers. County-level prices require county sales and revenue.</p></noscript></main></body></html>
