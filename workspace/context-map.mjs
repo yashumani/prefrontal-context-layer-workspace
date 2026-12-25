@@ -110,7 +110,7 @@ function graph(record,inputs,outputs,navigate) {
 }
 
 // Show current records and the historical versions they actually reach.
-function overview(model,navigate) {
+function overview(model,navigate,open,remember) {
   const sections = [
     {name:'Sources',kinds:['source'],x:18,y:0}, {name:'Metrics',kinds:['measure'],x:311,y:0},
     {name:'Interpretation',kinds:['guidance','policy'],x:604,y:0},
@@ -120,6 +120,8 @@ function overview(model,navigate) {
   const visible=new Set(model.current);
   for (const r of visible) for (const input of model.uses.get(key(r))) visible.add(input);
   const summary=make('details',undefined,'map-overview');
+  summary.open=open;
+  summary.addEventListener('toggle',()=>{if(summary.isConnected)remember(summary.open);});
   summary.append(make('summary','Workspace graph · '+visible.size+' record versions'));
   if(visible.size>60) {
     // Keep large graphs legible. Aggregate actual dependency pins by family.
@@ -130,8 +132,22 @@ function overview(model,navigate) {
       links.set(label,(links.get(label)||0)+1);
     }
     summary.append(make('p','Grouped by record family above 60 versions. Inspect any individual record in its layer.'));
-    const list=make('ul');for(const [label,total] of [...links].sort())list.append(make('li',label+' · '+total+' pins'));
-    summary.append(list);return summary;
+    const names=sections.filter(group=>group.kinds.some(kind=>[...visible].some(r=>r.kind===kind))).map(group=>group.name);
+    const table=make('table',undefined,'map-matrix'),head=make('tr');
+    table.append(make('caption','Number of pinned links from each row to each column'));
+    head.append(make('th','From / to'));
+    for(const name of names)head.append(make('th',name));
+    const thead=make('thead');thead.append(head);table.append(thead);
+    const tbody=make('tbody'),max=Math.max(1,...links.values());
+    for(const name of names){
+      const tr=make('tr'),rowHead=make('th',name);rowHead.scope='row';tr.append(rowHead);
+      for(const target of names){
+        const n=links.get(name+' → '+target)||0,cell=make('td',String(n));
+        cell.dataset.density=n===0?'empty':n>=max/2?'high':'low';tr.append(cell);
+      }
+      tbody.append(tr);
+    }
+    table.append(tbody);const container=make('div',undefined,'map-canvas');container.append(table);summary.append(container);return summary;
   }
   for(const group of sections)group.items=[...visible].filter(r=>group.kinds.includes(r.kind)).sort((a,b)=>a.name.localeCompare(b.name)||a.version-b.version);
   const top=76+Math.max(...sections.filter(g=>!g.y).map(g=>g.items.length))*32;
@@ -168,10 +184,11 @@ function overview(model,navigate) {
 export function contextMap(host,{inspect,compose,openExample}) {
   const tabs=host.querySelector('.map-lenses'), area=host.querySelector('.map-content'), summary=host.querySelector('.map-summary');
   let previous=null,model=null,active='Metric',chosen=null,filter='',mode=null;
+  let overviewOpen=true;
   function render(state,payload) {
     if (previous!==state) {
       model=buildMap(state.records);previous=state;
-      if(mode!==state.mode){active='Metric';chosen=null;filter='';mode=state.mode;}
+      if(mode!==state.mode){active='Metric';chosen=null;filter='';mode=state.mode;overviewOpen=true;}
     }
     const preview=payload?.records.map(e=>model.byKey.get(key(e.record))).filter(Boolean) || [];
     const rules=record=>record.spec.required_dimensions.length+record.spec.optional_dimensions.length;
@@ -179,13 +196,13 @@ export function contextMap(host,{inspect,compose,openExample}) {
     const count=(lens,rows)=>lens[0]==='Taxonomy'?rows.reduce((s,r)=>s+rules(r),0):rows.length;
     const redraw=()=>render(state,payload);
     function visit(record) {
-      active=lenses.find(l=>l[2].includes(record.kind))[0];chosen=key(record);filter='';redraw();
+      active=lenses.find(l=>l[2].includes(record.kind))[0];chosen=key(record);filter='';overviewOpen=false;redraw();
       area.querySelector('.map-record-title')?.focus();
     }
     summary.textContent=model.current.length+' current records · '+state.records.length+' stored versions · '+[...model.uses.values()].reduce((sum,rows)=>sum+rows.length,0)+' version-pinned links';
     tabs.replaceChildren();
     for(const [i,lens] of lenses.entries()) {
-      const button=trigger('',()=>{active=lens[0];chosen=null;filter='';redraw();tabs.querySelector('[aria-pressed="true"]').focus();});
+      const button=trigger('',()=>{active=lens[0];chosen=null;filter='';overviewOpen=false;redraw();tabs.querySelector('[aria-pressed="true"]').focus();});
       button.setAttribute('aria-pressed',String(active===lens[0]));
       button.append(make('span',lens[0]),make('strong',String(count(lens,rowsFor(lens)))),make('small',lens[1]));
       button.style.setProperty('--map-accent',palette[i]);tabs.append(button);
@@ -195,7 +212,7 @@ export function contextMap(host,{inspect,compose,openExample}) {
       area.append(make('h3','Your workspace is empty'),make('p','Add or import a record to see it here. The Oregon example opens in a separate workspace.'),trigger('Explore the Oregon example',openExample));return;
     }
     const lens=lenses.find(l=>l[0]===active),rows=rowsFor(lens);
-    area.append(overview(model,visit));
+    area.append(overview(model,visit,overviewOpen,value=>{overviewOpen=value;}));
     if(active==='Data') area.append(make('p','Counts registered source bindings. Inspect the binding, row grain and column mappings for each source.'));
     if(active==='Consumption') {
       area.append(make('p',preview.length?'Exact versions in the current browser preview. Execution requires separate authorization.':'Compose a point of view to see the exact records included in its local preview.'),trigger('Compose a point of view',compose));

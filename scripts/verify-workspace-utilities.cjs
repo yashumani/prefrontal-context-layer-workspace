@@ -1,6 +1,13 @@
 const assert = require('node:assert/strict');
 
 module.exports = async function verifyUtilities(browser, base) {
+  const {buildMap} = await import('../workspace/context-map.mjs');
+  const guidance = {id:'G',version:1,name:'Guidance',dependencies:[]};
+  const newer = {...guidance,version:2};
+  const metric = {id:'M',version:1,name:'Metric',dependencies:[{id:'G',version:1}]};
+  const recordMap = buildMap([guidance,newer,metric]);
+  assert.deepEqual(recordMap.affected(guidance),[metric]);
+  assert.deepEqual(recordMap.affected(newer),[]);
   for (const width of [1440, 390, 320]) {
     const context = await browser.newContext({viewport:{width, height:900}});
     const home = await context.newPage();
@@ -92,6 +99,13 @@ module.exports = async function verifyUtilities(browser, base) {
       assert.equal((await downloading).suggestedFilename(),'GUIDE_RETAIL_PRICE-v1-relationships.svg');
       await map.getByRole('button',{name:/^Consumption/}).click();
       assert.match(await map.innerText(), /Compose a point of view/);
+      await map.getByRole('button',{name:'Compose a point of view'}).click();
+      await page.selectOption('#compose-roots', 'TERM_RETAIL_SALE');
+      await page.getByRole('button',{name:'Validate and compose'}).click();
+      await page.locator('#consumer-panel').waitFor();
+      await page.locator('[data-view="map"]').click();
+      assert.equal(await map.locator('.map-record-title').innerText(), 'Retail electricity sale');
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.locator('#return-user').click();
       await page.locator('[data-view="map"]').click();
       await map.getByRole('heading',{name:'Your workspace is empty'}).waitFor();
