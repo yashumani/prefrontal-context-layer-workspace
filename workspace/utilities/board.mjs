@@ -34,16 +34,24 @@ function show(result) {
       append(group, 'dd', value);
     }
   }
-  append(card, 'p', result.text);
+  const copy = append(card, 'p', '');
+  copy.className = 'answer-copy';
+  // Emphasize published dollar amounts without rewriting the governed text.
+  for (const token of result.text.split(/(\$[\d,.]+(?:B|M| billion| million)?)/g)) {
+    if (token.startsWith('$')) append(copy, 'mark', token);
+    else copy.append(document.createTextNode(token));
+  }
   if (!result.evidence.length) return;
   const trace = document.createElement('details');
   card.append(trace);
   append(trace, 'summary', 'How was this answered?');
   for (const source of result.evidence) {
-    const link = append(trace, 'a', source.agent + ' · source publication ↗');
+    const publication = append(trace, 'div', '');
+    publication.className = 'evidence-source';
+    const link = append(publication, 'a', source.agent + ' · source publication ↗');
     link.href = source.source;
-    append(trace, 'p', source.limit);
-    append(trace, 'p', source.requested + ' · v' + source.version + ' · ' + source.release).className = 'meta';
+    append(publication, 'p', source.limit);
+    append(publication, 'p', source.requested + ' · v' + source.version + ' · ' + source.release).className = 'meta';
   }
 }
 const rules = bundle.rules.map(([pattern, part]) => [new RegExp("^(?:" + pattern + ")$"), part]);
@@ -64,6 +72,18 @@ function render() {
   const results = parts.map(part => part ? bundle.runs[caller.value][part] : bundle.outside);
   answers.replaceChildren();
   results.forEach(show);
+  const diagram = element('decision-diagram');
+  diagram.replaceChildren();
+  const groups = new Map();
+  for (const result of results) groups.set(result.status, (groups.get(result.status) || 0) + 1);
+  for (const [status, total] of groups) {
+    const line = append(diagram, 'div', '');
+    line.dataset.status = status;
+    line.className = 'decision-line';
+    append(line, 'span', '').className = 'signal';
+    append(line, 'span', labels[status]);
+    append(line, 'b', String(total));
+  }
   const count = results.filter(result => result.status === 'answered').length;
   element('coverage').textContent = count + ' of ' + results.length + ' answered';
 }
@@ -81,6 +101,7 @@ question.addEventListener('input', () => {
   topic.value = 'custom';
   element('sector-label').hidden = true;
   answers.replaceChildren();
+  element('decision-diagram').replaceChildren();
   element('coverage').textContent = 'Review your edited question.';
 });
 element('board-form').addEventListener('submit', event => {event.preventDefault(); render();});

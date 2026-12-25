@@ -84,7 +84,7 @@ function graph(record,inputs,outputs,navigate) {
   const pos=(i,total)=>middle+(i-(total-1)/2)*64;
   function connect(x,y,endX,endY) {
     const mid=(x+endX)/2;
-    svg.append(svgNode('path',{d:'M '+x+' '+y+' C '+mid+' '+y+' '+mid+' '+endY+' '+endX+' '+endY,fill:'none',stroke:'#879ea7','stroke-width':2}));
+    svg.append(svgNode('path',{pathLength:1,d:'M '+x+' '+y+' C '+mid+' '+y+' '+mid+' '+endY+' '+endX+' '+endY,fill:'none',stroke:'#879ea7','stroke-width':2}));
   }
   left.forEach((r,i)=>connect(236,pos(i,left.length),310,middle));
   right.forEach((r,i)=>connect(530,middle,604,pos(i,right.length)));
@@ -165,7 +165,7 @@ function overview(model,navigate,open,remember) {
     const dir=b.x>=a.x?1:-1;
     const start=a.x+(dir===1?202:0), end=b.x+(dir===1?0:202);
     const bend=dir*35;
-    svg.append(svgNode('path',{d:'M '+start+' '+a.y+' C '+(start+bend)+' '+a.y+' '+(end-bend)+' '+b.y+' '+end+' '+b.y,fill:'none',stroke:'#a9b9bd','stroke-width':1.5}));
+    svg.append(svgNode('path',{pathLength:1,d:'M '+start+' '+a.y+' C '+(start+bend)+' '+a.y+' '+(end-bend)+' '+b.y+' '+end+' '+b.y,fill:'none',stroke:'#a9b9bd','stroke-width':1.5}));
   }
   for(const [r,{x,y}] of positions){
     const g=svgNode('g',{tabindex:0,role:'button','aria-label':'Explore '+r.name+' version '+r.version});
@@ -199,7 +199,13 @@ export function contextMap(host,{inspect,compose,openExample}) {
       active=lenses.find(l=>l[2].includes(record.kind))[0];chosen=key(record);filter='';overviewOpen=false;redraw();
       area.querySelector('.map-record-title')?.focus();
     }
-    summary.textContent=model.current.length+' current records · '+state.records.length+' stored versions · '+[...model.uses.values()].reduce((sum,rows)=>sum+rows.length,0)+' version-pinned links';
+    const linkCount=[...model.uses.values()].reduce((sum,rows)=>sum+rows.length,0);
+    summary.replaceChildren();
+    for (const [label,value] of [['current records',model.current.length],['stored versions',state.records.length],['version-pinned links',linkCount]]) {
+      const item=make('span');
+      item.append(make('b',String(value)),document.createTextNode(' '+label));
+      summary.append(item);
+    }
     tabs.replaceChildren();
     for(const [i,lens] of lenses.entries()) {
       const button=trigger('',()=>{active=lens[0];chosen=null;filter='';overviewOpen=false;redraw();tabs.querySelector('[aria-pressed="true"]').focus();});
