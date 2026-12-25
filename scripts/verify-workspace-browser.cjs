@@ -33,7 +33,7 @@ let browser;
 const started = Date.now();
 const receipt = {contract:'prefrontal.workspace.browser.acceptance.v1',source:'actual_browser_workflows',scope:fidelityOnly?'edit_fidelity_only':'full_acceptance',created_at:new Date().toISOString(),environment:{node:process.version,platform:process.platform,arch:process.arch},results:[],failure_injections:[]};
 const release=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'));
-const publicFiles=['index.html','styles.css','app.mjs','core.mjs','formats.mjs','benchmark.json',
+const publicFiles=['index.html','styles.css','map.css','context-map.mjs','app.mjs','core.mjs','formats.mjs','benchmark.json',
   'utilities/authoring.mjs','utilities/oregon-2024.mjs','utilities/rehearsal.css','utilities/rehearsal.mjs',
   'guides/quickstart.html','guides/developer.html','guides/scaling.html','.nojekyll',
   'presentation/index.html','context-rehearsal.html','domain-agents.html','board.html','utilities/board.css','utilities/board.mjs',
