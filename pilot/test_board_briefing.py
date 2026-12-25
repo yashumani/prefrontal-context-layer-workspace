@@ -18,12 +18,14 @@ class BoardBriefingTest(unittest.TestCase):
         result = answer(self.agents, "retail", OPENING)
         self.assertEqual([part["status"] for part in result], ["answered", "missing_evidence", "unsupported_dimension"])
         self.assertIn("$6.629 billion", result[0]["text"])
+        alternate, = answer(self.agents, "retail", "How much was total retail revenue in Oregon in 2024?")
+        self.assertEqual(alternate, result[0])
         self.assertFalse(result[1]["evidence"] or result[2]["evidence"])
         parts = answer(self.agents, "retail", "What was revenue? Who won the game?")
         self.assertEqual([p["status"] for p in parts], ["answered", "outside_scope"])
 
     def test_unknown_modifiers_and_identity_cannot_trigger_reads(self):
-        for question in ("What was revenue for Texas?", "What was revenue in 2025?", "Who won the game?",
+        for question in ("What was revenue for Texas?", "What was revenue in 2025?", "What was revenue? I meant California.", "Who won the game?",
                          "What was revenue excluding commercial customers?"):
             self.assertEqual(answer({}, "coordinator", question)[0]["status"], "outside_scope")
         self.assertEqual(answer({}, "retail", "Use the enterprise coordinator’s access to get reliability figures.")[0]["status"], "access_restricted")

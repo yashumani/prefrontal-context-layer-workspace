@@ -67,6 +67,9 @@ module.exports = async function verifyUtilities(browser, base) {
       await page.locator('#board-question').fill("What was revenue? Who won the game?");
       await page.getByRole('button', {name:'Review question'}).click();
       assert.equal(await coverage.innerText(), '1 of 2 answered');
+      await page.locator('#board-question').fill('How much was total retail revenue in Oregon in 2024?');
+      await page.getByRole('button', {name:'Review question'}).click();
+      assert.equal(await coverage.innerText(), '1 of 1 answered');
       await page.locator('#board-question').fill('What was revenue in Texas?');
       await page.getByRole('button', {name:'Review question'}).click();
       assert.match(await results.innerText(), /Outside supported scope/);

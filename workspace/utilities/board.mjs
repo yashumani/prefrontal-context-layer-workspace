@@ -46,13 +46,20 @@ function show(result) {
     append(trace, 'p', source.requested + ' · v' + source.version + ' · ' + source.release).className = 'meta';
   }
 }
+const rules = bundle.rules.map(([pattern, part]) => [new RegExp("^(?:" + pattern + ")$"), part]);
+const questionStart = new RegExp(bundle.question_start);
+function normalize(text) {
+  return text.toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ').trim().replace(/[?.!]+$/, '').trim();
+}
 function lookup(text) {
-  const key = text.toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ').trim().replace(/[?.!]+$/, '').trim();
-  return Object.hasOwn(bundle.questions, key) ? bundle.questions[key] : null;
+  const key = normalize(text);
+  if (Object.hasOwn(bundle.questions, key)) return bundle.questions[key];
+  const match = rules.find(([pattern]) => pattern.test(key));
+  return match ? [match[1]] : null;
 }
 function render() {
   const clauses = question.value.split('?').map(text => text.trim()).filter(Boolean);
-  const parts = lookup(question.value) ?? (clauses.length >= 2 && clauses.length <= 8
+  const parts = lookup(question.value) ?? (clauses.length >= 2 && clauses.length <= 8 && clauses.every(text => questionStart.test(normalize(text)))
     ? clauses.flatMap(text => lookup(text) ?? [null]) : [null]);
   const results = parts.map(part => part ? bundle.runs[caller.value][part] : bundle.outside);
   answers.replaceChildren();

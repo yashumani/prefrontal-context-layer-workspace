@@ -56,6 +56,28 @@ def normalize(question):
 CATALOG = {normalize(q): parts for q, parts in QUESTIONS}
 
 
+# This small grammar is also shipped to the browser. Every pattern consumes an entire
+# question. It can vary wording while retaining the measure, entity, period and grain.
+RULES = [
+    (r"(?:what (?:was|is)|how much was) (?:the )?(?:total )?(?:retail )?(?:electricity )?revenue (?:in|for) oregon(?: in 2024)?", "revenue"),
+    (r"(?:what (?:was|is)|how much was) oregon's (?:total )?(?:retail )?(?:electricity )?revenue(?: in 2024)?", "revenue"),
+    (r"(?:did (?:we|oregon) (?:meet|beat|exceed) (?:the )?(?:budget|plan)|what was (?:the )?(?:budget variance|variance to (?:budget|plan)))", "budget"),
+    (r"(?:what was|show|give me) (?:the )?(?:oregon )?(?:retail )?revenue (?:by|for each) county(?: in 2024)?", "county"),
+    (r"(?:what was|show) (?:the )?(?:average )?residential (?:retail )?(?:electricity )?price (?:in|for) oregon(?: in 2024)?", "res_price"),
+]
+QUESTION_START = r"^(?:what|which|who|where|when|why|how|did|does|do|is|are|was|were|can|could|should) "
+
+
+def lookup(question):
+    normalized = normalize(question)
+    if normalized in CATALOG:
+        return CATALOG[normalized]
+    for pattern, part in RULES:
+        if re.fullmatch(pattern, normalized):
+            return (part,)
+    return None
+
+
 def decide(part, read):
     result = {"title": TITLES[part], "scope":COMPANY if part in ("company", "deliveries") else STATE,
               "evidence":[]}
@@ -92,14 +114,14 @@ def reader(agents, caller):
 
 
 def question_parts(question):
-    parts = CATALOG.get(normalize(question))
+    parts = lookup(question)
     if parts:
         return parts
     # Only separate complete questions. Never strip an unrecognized qualifier.
     clauses = [text.strip() for text in question.split("?") if text.strip()]
-    if len(clauses) < 2 or len(clauses) > 8:
+    if not 2 <= len(clauses) <= 8 or not all(re.match(QUESTION_START, normalize(clause)) for clause in clauses):
         return (None,)
-    return tuple(part for clause in clauses for part in CATALOG.get(normalize(clause), (None,)))
+    return tuple(part for clause in clauses for part in (lookup(clause) or (None,)))
 
 
 def answer(agents, caller, question):
@@ -114,4 +136,4 @@ def snapshot(agents):
         runs[caller] = {part:decide(part, read) for part in TITLES}
         if any(item["status"] == "unavailable" for item in runs[caller].values()):
             raise RuntimeError("Cannot publish an incomplete board snapshot")
-    return {"questions":CATALOG, "runs":runs, "outside":OUTSIDE}
+    return {"questions":CATALOG, "rules":RULES, "question_start":QUESTION_START, "runs":runs, "outside":OUTSIDE}
