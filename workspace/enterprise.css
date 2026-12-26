@@ -1,0 +1,12 @@
+#enterprise section + section{margin-top:1.65rem}
+#domain-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin-top:1rem}
+.domain-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2vw,24px);min-width:0;overflow-wrap:anywhere}
+.domain-card .eyebrow{color:#426458}
+.domain-card h3,.domain-card p{margin:.35rem 0}
+.domain-value,#comparison strong{display:block;font-size:clamp(1.55rem,3vw,2.1rem);font-variant-numeric:tabular-nums;color:#194f43}
+.domain-card details{margin-top:1rem;border-top:1px solid var(--line);padding-top:.65rem}
+.domain-card details p,.domain-card .scope{color:#42574d;font-size:.86rem}
+#enterprise .outcome-meter label{color:#fff}#caller{margin:.35rem 0 .6rem}
+#enterprise label{min-width:0}#enterprise select{max-width:100%;width:100%}
+#comparison p{margin:.5rem 0}#comparison a+a{margin-left:1rem}
+@media(prefers-reduced-motion:no-preference){.domain-card{animation:settle .22s ease-out}}
