@@ -14,7 +14,7 @@ const application = [
   'index.html', 'styles.css','map.css','context-map.mjs', 'app.mjs', 'core.mjs', 'formats.mjs', 'utilities/authoring.mjs', 'utilities/oregon-2024.mjs',
   'utilities/rehearsal.css', 'utilities/rehearsal.mjs',
   'utilities/board.css', 'utilities/board.mjs', 'utilities/agents.css', 'utilities/agents.mjs', 'utilities/agent-worker.mjs',
-  'benchmark.json',
+  'benchmark.json', 'enterprise.css', 'enterprise.mjs',
   'guides/quickstart.html', 'guides/developer.html', 'guides/scaling.html',
 ];
 const presentation = ['index.html'];
@@ -45,9 +45,10 @@ copy('workspace/context-rehearsal.html', name);
 application.push(name);
 const agentPage = 'domain-agents.html';
 const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
-for (const [page, flag, marker] of [[agentPage, '--browser-evidence', '__DOMAIN_RECEIPTS__'],
-                                    ['board.html', '--board-evidence', '__BOARD_RECEIPTS__']]) {
-  const receipts = JSON.parse(cp.execFileSync(python, ['-B', '-m', 'pilot.domain_agents', flag], {cwd:root, encoding:'utf8'}));
+for (const [page, flag, marker, moduleName = 'pilot.domain_agents'] of [[agentPage, '--browser-evidence', '__DOMAIN_RECEIPTS__'],
+                                    ['board.html', '--board-evidence', '__BOARD_RECEIPTS__'],
+                                    ['enterprise.html', '--snapshot', '__ENTERPRISE_RECEIPTS__', 'pilot.enterprise_domains']]) {
+  const receipts = JSON.parse(cp.execFileSync(python, ['-B', '-m', moduleName, flag], {cwd:root, encoding:'utf8'}));
   const template = fs.readFileSync(path.join(root, 'workspace', page), 'utf8');
   const captured = JSON.stringify(receipts).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   fs.writeFileSync(path.join(output, page), template.replace(marker, () => captured));

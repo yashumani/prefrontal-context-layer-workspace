@@ -1,0 +1,27 @@
+{
+  "real_estate": {
+    "name":"Real Estate", "type":"Business line", "summary":"Rental vacancy rate", "source":"https://www.census.gov/housing/hvs/files/qtr424/Q424press.pdf",
+    "limit":"National rental inventory benchmark. Portfolio occupancy requires property-level evidence.",
+    "data":{"value":6.9,"unit":"percent","period":"Q4 2024","geography":"United States","population":"Rental housing inventory","measure":"rental_vacancy","method":"Census HVS","publisher":"U.S. Census Bureau"}
+  },
+  "telecommunications": {
+    "name":"Telecommunications", "type":"Business line", "summary":"Population within 5G coverage", "source":"https://www.itu.int/itu-d/reports/statistics/2024/11/10/ff24-mobile-network-coverage/",
+    "limit":"Coverage indicates network availability. Subscriber counts and adoption require separate evidence.",
+    "data":{"value":51,"unit":"percent","period":"2024","geography":"World","population":"World population","measure":"5g_coverage","method":"ITU Facts and Figures","publisher":"ITU"}
+  },
+  "banking": {
+    "name":"Banking", "type":"Business line", "summary":"Return on assets", "source":"https://www.fdic.gov/quarterly-banking-profile/fdic-quarterly-2025-volume-19-number-1",
+    "limit":"Industry aggregate across FDIC-insured institutions. A particular bank requires its own filing.",
+    "data":{"value":1.11,"unit":"percent","period":"Q4 2024","geography":"United States","population":"FDIC-insured commercial banks and savings institutions","measure":"bank_roa","method":"FDIC Quarterly Banking Profile","publisher":"FDIC"}
+  },
+  "sales": {
+    "name":"Sales", "type":"Shared function", "summary":"Median annual sales representative wage", "source":"https://www.bls.gov/oes/2023/may/oes414012.htm",
+    "limit":"Wholesale and manufacturing sales representatives, excluding technical and scientific products. Individual payroll and sales productivity require separate records.",
+    "data":{"value":65630,"unit":"USD/year","period":"May 2023","geography":"United States","population":"Sales representatives · SOC 41-4012","measure":"median_annual_wage","method":"BLS OEWS","publisher":"U.S. Bureau of Labor Statistics"}
+  },
+  "customer_service": {
+    "name":"Customer Service", "type":"Shared function", "summary":"Median annual customer service wage", "source":"https://www.bls.gov/oes/2023/may/oes434051.htm",
+    "limit":"Customer service representatives in SOC 43-4051. This benchmark excludes roles primarily responsible for sales or technical support.",
+    "data":{"value":39680,"unit":"USD/year","period":"May 2023","geography":"United States","population":"Customer service representatives · SOC 43-4051","measure":"median_annual_wage","method":"BLS OEWS","publisher":"U.S. Bureau of Labor Statistics"}
+  }
+}

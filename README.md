@@ -5,6 +5,12 @@ runs on relevant changes to `main`. The Pages build places the browser workspace
 at the site root and places the utilities briefing under `presentation/`.
 Deployment status belongs to the exact workflow run, not to source-file presence.
 
+## Diversified enterprise · five domains
+
+[Explore the enterprise demo](https://yashumani.github.io/prefrontal-context-layer-workspace/enterprise.html). Real Estate, Telecommunications and Banking represent business lines. Sales and Customer Service represent shared functions. Each domain has a separate registry, specialist identity, read-only MCP scope and a cited historical market benchmark. An enterprise coordinator can see all five. Individual specialists see their own domain.
+
+Compare the two U.S. occupation wage medians, then try comparing rental vacancy with bank return on assets. The first pair shares a measurement definition. The second pair has different denominators. The displayed figures come from Census, ITU, FDIC and BLS. The organization, grants and reviews are simulated. The public page contains captured results for all demo roles. Run `python -B -m pilot.enterprise_domains --caller banking` for live local checks.
+
 ## Oregon electricity · public reference demo
 
 [Open the interactive demo](https://yashumani.github.io/prefrontal-context-layer-workspace/context-rehearsal.html) or [open the utilities briefing](https://yashumani.github.io/prefrontal-context-layer-workspace/presentation/).

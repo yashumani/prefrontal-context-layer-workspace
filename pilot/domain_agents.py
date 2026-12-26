@@ -38,10 +38,11 @@ class DomainAgent:
     directory: Path
 
     permitted_records: tuple = ()
+    callers: tuple = tuple(GRANTS)
 
     def consult(self, caller, requested_id):
         """One pinned MCP process per subrequest; caller is a local host-selected fixture."""
-        if caller not in GRANTS:
+        if caller not in self.callers:
             raise ValueError("Unknown demo identity")
         command = [sys.executable, "-B", "-X", "utf8", "-m", "pilot.knowledge_mcp",
                    "--database", str(self.directory / "registry.sqlite3"),
@@ -119,15 +120,20 @@ def provision(directory):
     """Trusted demo setup. Each worker has its own store, source root and consumer identities."""
     fixtures = json.loads(FIXTURE.read_text(encoding="utf-8"))
     board_records = json.loads(BOARD_FIXTURE.read_text(encoding="utf-8"))
+    return provision_domains(directory, fixtures, board_records, GRANTS, RELEASE, "eia-extract.json",
+                             "Simulated review of a public EIA extract.")
+
+
+def provision_domains(directory, fixtures, board_records, grants, release, source_file, review_note):
     agents = {}
     now = datetime.now(timezone.utc)
     for domain, fact in fixtures.items():
         root = directory / domain
         sources = root / "sources"
         sources.mkdir(parents=True)
-        write_json(sources / "eia-extract.json", fact)
+        write_json(sources / source_file, fact)
         people = {role:{"workspace":domain, "roles":[role]} for role in ("submitter","reviewer","publisher")}
-        for caller, granted in GRANTS.items():
+        for caller, granted in grants.items():
             people[domain + "." + caller] = {"workspace":domain, "roles":["consumer"],
                                             "classifications":["internal"] if domain in granted else []}
         write_json(root / "principals.json", people)
@@ -137,8 +143,8 @@ def provision(directory):
                       "layer":"data", "claim":fact["summary"], "classification":"internal",
                       "valid_from":(now - timedelta(minutes=1)).isoformat(),
                       "valid_until":(now + timedelta(days=1)).isoformat(),
-                      "evidence":[registry.evidence("eia-extract.json")], "dependencies":[],
-                      "content":{"text":fact["source"], "topics":[domain], "assumptions":["Simulated review of a public EIA extract."],
+                      "evidence":[registry.evidence(source_file)], "dependencies":[],
+                      "content":{"text":fact["source"], "topics":[domain], "assumptions":[review_note],
                                  "limits":[fact["limit"]]}}
             receipt = registry.submit("submitter", record)
             registry.approve("reviewer", domain, identifier, 1, receipt)
@@ -159,8 +165,8 @@ def provision(directory):
                 registry.approve("reviewer", domain, extra_id, 1, digest)
                 manifest[extra_id] = 1
                 extra_ids.append(extra_id)
-            registry.publish("publisher", domain, RELEASE, manifest)
-        agents[domain] = DomainAgent(domain, root, tuple(extra_ids))
+            registry.publish("publisher", domain, release, manifest)
+        agents[domain] = DomainAgent(domain, root, tuple(extra_ids), tuple(grants))
     return agents, {domain:fact["name"] for domain, fact in fixtures.items()}
 
 
